@@ -1,0 +1,24 @@
+id: ugc_product_ad
+version: 1
+name_km: ពាណិជ្ជកម្មផលិតផលបែប UGC
+name_en: UGC product ad
+triggers: [ad, advert, ugc, tiktok ad, product, sell, promo, ពាណិជ្ជកម្ម, ផ្សាយពាណិជ្ជកម្ម, លក់, ផលិតផល]
+inputs:
+  - { id: product, kind: product, required: true, ask_km: "ផលិតផលអ្វី? មានរូបថត ឬតំណភ្ជាប់ទេ?", ask_en: "Which product? A photo or link?" }
+  - { id: audience, kind: text, required: false, ask_km: "សម្រាប់អ្នកណា?", ask_en: "Who is it for?" }
+  - { id: presenter, kind: entity, required: false, ask_km: "ប្រើតួអង្គ ឬមនុស្សពិត (ត្រូវការការយល់ព្រម)?", ask_en: "Use a character, or a real person (needs consent)?" }
+defaults: { aspect: "9:16", durationSec: 30, platform: tiktok, variants: 3, shotSec: 4, preference: balanced }
+nodes:
+  - { id: product_analysis, agent: researcher, task: "Read the product page/photos: benefits, proof, price, objections, brand colours" }
+  - { id: hooks, agent: scriptwriter, task: "Write {variants} hook variants (first 3 s) and one {durationSec} s script in Khmer with a clear CTA", inputs: [product_analysis], checkpoint: true }
+  - { id: presenter_pack, agent: character, task: "Presenter identity pack (front, 3/4) or use the given entity", inputs: [product_analysis], gen: { kind: image, mode: t2i, count: 2 } }
+  - { id: presenter_shots, agent: video_gen, task: "Presenter talking shots from the key frames", inputs: [hooks, presenter_pack], gen: { kind: video, mode: i2v, durationSec: shot, count: 2 } }
+  - { id: voice, agent: voice, task: "Khmer voice-over of the script", inputs: [hooks], gen: { kind: tts, mode: tts } }
+  - { id: lipsync, agent: lipsync_avatar, task: "Lip-sync presenter shots to the voice", inputs: [presenter_shots, voice], gen: { kind: lipsync, mode: lipsync, durationSec: shot, count: 2 } }
+  - { id: broll, agent: video_gen, task: "Product B-roll shots with camera presets (turntable, push-in, macro)", inputs: [product_analysis], gen: { kind: video, mode: i2v, durationSec: shot, count: shots_minus_2 } }
+  - { id: captions, agent: captioner, task: "Word-timed Khmer captions, bold social style, safe margins for 9:16", inputs: [voice] }
+  - { id: music, agent: music_sfx, task: "Upbeat licence-free music bed, ducked under voice", gen: { kind: music, mode: t2m, durationSec: total } }
+  - { id: edit, agent: editor, task: "Assemble hook → problem → product → proof → CTA; cut on beats", inputs: [lipsync, broll, captions, music] }
+  - { id: variants, agent: editor, task: "Make {variants} variants that differ in hook, music and cut", inputs: [edit] }
+  - { id: qc, agent: qc_reviewer, task: "QC every variant", inputs: [variants], checkpoint: true }
+qc: [hook_3s, cta, length, loudness, caption_sync, khmer_text, safe_margins, consent, baked_text, faces_hands]

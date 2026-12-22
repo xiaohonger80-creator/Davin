@@ -1,0 +1,16 @@
+id: multicam_event
+version: 1
+name_km: កាត់វីដេអូពីកាមេរ៉ាច្រើន
+name_en: Multicam event
+triggers: [multicam, cameras, sync my, angles, event, wedding, conference, កាមេរ៉ាច្រើន, ពិធី, ព្រឹត្តិការណ៍]
+inputs:
+  - { id: footage, kind: video, required: true, many: true, ask_km: "សូមផ្ញើវីដេអូពីកាមេរ៉ានីមួយៗ", ask_en: "Please upload the video from each camera" }
+defaults: { aspect: "16:9", durationSec: 300, platform: youtube, variants: 1, shotSec: 6, preference: fast }
+nodes:
+  - { id: sync, agent: editor, task: "Sync angles by audio cross-correlation", inputs: [footage] }
+  - { id: transcribe, agent: captioner, task: "Transcribe with speakers", inputs: [sync], gen: { kind: asr, mode: asr, durationSec: total } }
+  - { id: angles, agent: editor, task: "Pick the angle per speaker/moment; cut", inputs: [sync, transcribe], checkpoint: true }
+  - { id: mix, agent: audio_mixer, task: "Best audio source, loudness", inputs: [sync] }
+  - { id: captions, agent: captioner, task: "Captions", inputs: [transcribe] }
+  - { id: qc, agent: qc_reviewer, task: "QC", inputs: [angles, mix, captions], checkpoint: true }
+qc: [length, loudness, caption_sync, flicker]

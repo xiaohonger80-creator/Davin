@@ -1,0 +1,297 @@
+# Model registry (section 5). Data, not code: a new model goes live with an entry here + an adapter.
+# Admins can override any field per model in the database (`model_overrides`), e.g. force a model "down".
+# Pricing is in platform credits (1 credit ≈ US$0.01). The free Hugging Face Spaces cost the user nothing;
+# their credits are the platform's own units so budgets, the ledger and the Usage page work the same way
+# when paid providers are added. ZeroGPU Spaces have a daily quota: the user's own free HF_TOKEN raises it.
+
+- id: flux-schnell
+  name: FLUX.1 [schnell]
+  provider: Black Forest Labs · Hugging Face Space
+  kind: image
+  modes: [t2i]
+  aspects: ["16:9", "9:16", "1:1", "4:5", "4:3", "3:4"]
+  resolutions: ["1024"]
+  supports: { khmerText: false }
+  pricing: { unit: image, credits: 1 }
+  quality: { realism: 7, anime: 6.5, faces: 6.5, text: 5, product: 6.5, default: 6.5 }
+  latencyP50Sec: 6
+  adapter: hf-gradio
+  config: { space: black-forest-labs/FLUX.1-schnell, endpoint: /infer, recipe: flux, steps: 4 }
+  free: true
+  notes: Apache-2.0. Fast drafts and key frames.
+
+- id: flux-dev
+  name: FLUX.1 [dev]
+  provider: Black Forest Labs · Hugging Face Space
+  kind: image
+  modes: [t2i]
+  aspects: ["16:9", "9:16", "1:1", "4:5", "4:3", "3:4"]
+  resolutions: ["1024"]
+  supports: { khmerText: false }
+  pricing: { unit: image, credits: 2 }
+  quality: { realism: 8.5, anime: 7.5, faces: 8, text: 7, product: 8, default: 8 }
+  latencyP50Sec: 30
+  adapter: hf-gradio
+  config: { space: black-forest-labs/FLUX.1-dev, endpoint: /infer, recipe: flux, steps: 28, guidance: 3.5 }
+  free: true
+  notes: Non-commercial licence on the weights; fine for drafts. Best free stills.
+
+- id: flux-kontext
+  name: FLUX.1 Kontext [dev]
+  provider: Black Forest Labs · Hugging Face Space
+  kind: image
+  modes: [i2i, edit, ref-id]
+  aspects: ["16:9", "9:16", "1:1", "4:5", "4:3", "3:4"]
+  resolutions: ["1024"]
+  supports: { characterRef: true, khmerText: false }
+  pricing: { unit: image, credits: 3 }
+  quality: { realism: 8, anime: 7, faces: 8.5, text: 6, product: 8, default: 8 }
+  latencyP50Sec: 40
+  adapter: hf-gradio
+  config: { space: black-forest-labs/FLUX.1-Kontext-Dev, endpoint: /infer, recipe: kontext, steps: 24, guidance: 2.5 }
+  free: true
+  notes: Keeps a character/product from a reference image across new scenes (consistency).
+
+- id: ltx-video
+  name: LTX-Video 0.9 distilled
+  provider: Lightricks · Hugging Face Space
+  kind: video
+  modes: [t2v, i2v]
+  maxDurationSec: 8
+  aspects: ["16:9", "9:16", "1:1"]
+  resolutions: ["704x384", "384x704", "512x512"]
+  supports: { cameraControl: false }
+  pricing: { unit: sec, credits: 2 }
+  quality: { realism: 6, motion: 5.5, faces: 5, anime: 5.5, default: 5.5 }
+  latencyP50Sec: 15
+  adapter: hf-gradio
+  config: { space: Lightricks/ltx-video-distilled, recipe: ltx }
+  free: true
+  notes: Fastest free video. Text-to-video and image-to-video.
+
+- id: wan22-i2v
+  name: Wan 2.2 I2V (fast)
+  provider: Wan-AI · Hugging Face Space
+  kind: video
+  modes: [i2v]
+  maxDurationSec: 5
+  aspects: ["16:9", "9:16", "1:1", "4:5"]
+  resolutions: ["832x480", "480x832"]
+  supports: { cameraControl: false }
+  pricing: { unit: sec, credits: 3 }
+  quality: { realism: 8, motion: 8, faces: 7.5, anime: 7, default: 7.5 }
+  latencyP50Sec: 40
+  adapter: hf-gradio
+  config: { space: zerogpu-aoti/wan2-2-fp8da-aoti-faster, endpoint: /generate_video, recipe: wan22 }
+  free: true
+  notes: Apache-2.0. Best free image-to-video motion.
+
+- id: wan21-i2v
+  name: Wan 2.1 I2V (fast)
+  provider: Wan-AI · Hugging Face Space
+  kind: video
+  modes: [i2v]
+  maxDurationSec: 5
+  aspects: ["16:9", "9:16", "1:1"]
+  resolutions: ["896x512", "512x896"]
+  supports: { cameraControl: false }
+  pricing: { unit: sec, credits: 2 }
+  quality: { realism: 7, motion: 7, faces: 6.5, anime: 6.5, default: 6.8 }
+  latencyP50Sec: 35
+  adapter: hf-gradio
+  config: { space: multimodalart/wan2-1-fast, endpoint: /generate_video, recipe: wan21 }
+  free: true
+  notes: Fallback for Wan 2.2.
+
+- id: wan22-flf2v
+  name: Wan 2.2 First/Last Frame
+  provider: Wan-AI · Hugging Face Space
+  kind: video
+  modes: [flf2v]
+  maxDurationSec: 5
+  aspects: ["16:9", "9:16", "1:1"]
+  resolutions: ["832x480", "480x832"]
+  supports: { cameraControl: false }
+  pricing: { unit: sec, credits: 3 }
+  quality: { realism: 7.5, motion: 7.5, faces: 7, default: 7.3 }
+  latencyP50Sec: 60
+  adapter: hf-gradio
+  config: { space: multimodalart/wan-2-2-first-last-frame, endpoint: /generate_video, recipe: flf2v }
+  free: true
+  notes: Morphs from a first frame to a last frame (transitions, before/after).
+
+- id: upscaler-4x
+  name: Real-world 4× upscaler (DAT2)
+  provider: Phips · Hugging Face Space
+  kind: upscale
+  modes: [upscale]
+  aspects: ["any"]
+  resolutions: ["4x"]
+  pricing: { unit: image, credits: 1 }
+  quality: { realism: 8, default: 8 }
+  latencyP50Sec: 25
+  adapter: hf-gradio
+  config: { space: Phips/Upscaler, endpoint: /upscale_image, recipe: upscale, model: 4xBHI_dat2_real }
+  free: true
+
+- id: voxcpm2
+  name: VoxCPM2 (Khmer voice)
+  provider: OpenBMB · Hugging Face Space
+  kind: tts
+  modes: [tts]
+  aspects: ["any"]
+  pricing: { unit: char, credits: 0 }
+  quality: { naturalness: 9, khmer: 8.5, default: 8.5 }
+  latencyP50Sec: 180
+  adapter: builtin-tts
+  config: { provider: voxcpm }
+  free: true
+  notes: Runs through voice_generate (Phase 2). Default voice.
+
+- id: kiritts
+  name: KiriTTS
+  provider: KiriTTS
+  kind: tts
+  modes: [tts]
+  aspects: ["any"]
+  pricing: { unit: char, credits: 0.01 }
+  quality: { naturalness: 8.5, khmer: 9, default: 8.5 }
+  latencyP50Sec: 5
+  adapter: builtin-tts
+  config: { provider: kiritts }
+  requiresEnv: KIRITTS_API_KEY
+  notes: Paid by the user's own KiriTTS account.
+
+- id: edge-tts
+  name: Microsoft Edge voices
+  provider: Microsoft (unofficial endpoint)
+  kind: tts
+  modes: [tts]
+  aspects: ["any"]
+  pricing: { unit: char, credits: 0 }
+  quality: { naturalness: 6.5, khmer: 6.5, default: 6.5 }
+  latencyP50Sec: 3
+  adapter: builtin-tts
+  config: { provider: edge }
+  free: true
+
+- id: kiritts-asr
+  name: KiriTTS speech-to-text
+  provider: KiriTTS
+  kind: asr
+  modes: [asr]
+  aspects: ["any"]
+  pricing: { unit: min, credits: 2 }
+  quality: { khmer: 8.5, default: 8 }
+  latencyP50Sec: 30
+  adapter: none
+  requiresEnv: KIRITTS_API_KEY
+  status: down
+  notes: Not wired yet (transcripts use TTS word timings).
+
+# ---- Phase 5: music, SFX, lip-sync, avatar, voice isolation, ASR (free Hugging Face Spaces) ----
+
+- id: musicgen
+  name: MusicGen
+  provider: Meta · Hugging Face Space
+  kind: music
+  modes: [t2m]
+  maxDurationSec: 30
+  aspects: ["any"]
+  pricing: { unit: call, credits: 2 }
+  quality: { music: 7, default: 7 }
+  latencyP50Sec: 40
+  adapter: hf-gradio
+  config: { space: facebook/MusicGen, endpoint: /predict_batched, recipe: musicgen }
+  free: true
+  notes: Instrumental beds (about 10–15 s; loop or extend for longer).
+
+- id: ace-step
+  name: ACE-Step
+  provider: ACE Studio · Hugging Face Space
+  kind: music
+  modes: [t2m, song]
+  maxDurationSec: 240
+  aspects: ["any"]
+  pricing: { unit: min, credits: 3 }
+  quality: { music: 8, songs: 8, default: 8 }
+  latencyP50Sec: 60
+  adapter: hf-gradio
+  config: { space: ACE-Step/ACE-Step, endpoint: /__call__, recipe: ace-step }
+  free: true
+  notes: Full-length music and songs with lyrics (pass extra.lyrics). Apache-2.0.
+
+- id: stable-audio-open
+  name: Stable Audio Open
+  provider: Stability AI · Hugging Face Space
+  kind: sfx
+  modes: [t2a, t2m]
+  maxDurationSec: 47
+  aspects: ["any"]
+  pricing: { unit: call, credits: 1 }
+  quality: { sfx: 8, music: 6, default: 7 }
+  latencyP50Sec: 30
+  adapter: hf-gradio
+  config: { space: artificialguybr/Stable-Audio-Open-Zero, endpoint: /predict, recipe: stable-audio }
+  free: true
+  notes: Sound effects and short loops. Stability AI Community licence.
+
+- id: latentsync
+  name: LatentSync
+  provider: ByteDance · Hugging Face Space
+  kind: lipsync
+  modes: [lipsync]
+  maxDurationSec: 30
+  aspects: ["any"]
+  pricing: { unit: sec, credits: 2 }
+  quality: { lipsync: 8, default: 8 }
+  latencyP50Sec: 120
+  adapter: hf-gradio
+  config: { space: fffiloni/LatentSync, endpoint: /generate_lip_sync_video, recipe: latentsync }
+  free: true
+  notes: Re-syncs mouths in an existing video to new speech (dubbing, UGC presenter).
+
+- id: echomimic
+  name: EchoMimic
+  provider: Ant Group · Hugging Face Space
+  kind: avatar
+  modes: [avatar]
+  maxDurationSec: 30
+  aspects: ["1:1", "any"]
+  pricing: { unit: sec, credits: 2 }
+  quality: { faces: 7.5, lipsync: 7.5, default: 7.5 }
+  latencyP50Sec: 180
+  adapter: hf-gradio
+  config: { space: fffiloni/EchoMimic, endpoint: /generate_video, recipe: echomimic }
+  free: true
+  notes: Talking portrait (512×512) from one photo and speech audio. Real people need consent.
+
+- id: audio-separator
+  name: Audio separator (vocal / background)
+  provider: Hugging Face Space (r3gm)
+  kind: audio
+  modes: [isolate]
+  maxDurationSec: 600
+  aspects: ["any"]
+  pricing: { unit: min, credits: 1 }
+  quality: { separation: 7.5, default: 7.5 }
+  latencyP50Sec: 60
+  adapter: hf-gradio
+  config: { space: r3gm/Audio_separator, endpoint: /sound_separate, recipe: separate }
+  free: true
+  notes: Splits speech from music/ambience (voice isolation, dubbing). Local fallback ffmpeg afftdn for noise only.
+
+- id: whisper
+  name: Whisper (speech-to-text)
+  provider: OpenAI · Hugging Face Space
+  kind: asr
+  modes: [asr, translate]
+  maxDurationSec: 1800
+  aspects: ["any"]
+  pricing: { unit: min, credits: 1 }
+  quality: { khmer: 5, english: 9, default: 8 }
+  latencyP50Sec: 40
+  adapter: hf-gradio
+  config: { space: openai/whisper, endpoint: /predict, recipe: whisper }
+  free: true
+  notes: "Text only (no word timings). Khmer accuracy is weak; KiriTTS speech-to-text is better when connected."

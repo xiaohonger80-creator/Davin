@@ -1,0 +1,34 @@
+{
+  "name": "@kvaos/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --port 3000",
+    "dev:admin": "next dev --port 3001",
+    "build": "next build",
+    "start": "next start --port 3000",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@kvaos/adapters": "*",
+    "@kvaos/db": "*",
+    "@kvaos/engine": "*",
+    "@kvaos/shared": "*",
+    "@kvaos/agent": "*",
+    "@kvaos/ui": "*",
+    "@kvaos/worker": "*",
+    "@monaco-editor/react": "^4.7.0",
+    "@remotion/player": "4.0.551",
+    "next": "16.5.3",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "remotion": "4.0.551",
+    "server-only": "^0.0.1",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.1.0",
+    "tailwindcss": "^4.1.0"
+  }
+}

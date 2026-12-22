@@ -1,0 +1,64 @@
+name: Deploy
+
+# Staging deploys on every push to main. Production waits for a manual approval:
+# GitHub → Settings → Environments → production → Required reviewers.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    outputs:
+      repository: ${{ steps.meta.outputs.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: meta
+        run: echo "repository=${GITHUB_REPOSITORY,,}/kvaos-web" >> "$GITHUB_OUTPUT"
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - run: |
+          docker build -f infra/docker/Dockerfile -t "ghcr.io/${{ steps.meta.outputs.repository }}:${GITHUB_SHA}" .
+          docker push "ghcr.io/${{ steps.meta.outputs.repository }}:${GITHUB_SHA}"
+
+  staging:
+    needs: image
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - working-directory: infra/terraform
+        env:
+          DIGITALOCEAN_TOKEN: ${{ secrets.DIGITALOCEAN_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          terraform init -backend-config="bucket=${{ vars.TF_STATE_BUCKET }}" -backend-config="key=staging.tfstate"
+          terraform apply -auto-approve -var env=staging -var image_repository=${{ needs.image.outputs.repository }} -var image_tag=${{ github.sha }} -var cloudflare_account_id=${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Smoke test
+        run: curl --fail --retry 10 --retry-delay 10 "${{ vars.STAGING_URL }}/api/health"
+
+  production:
+    needs: [image, staging]
+    runs-on: ubuntu-latest
+    environment: production # manual approval gate
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - working-directory: infra/terraform
+        env:
+          DIGITALOCEAN_TOKEN: ${{ secrets.DIGITALOCEAN_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          terraform init -backend-config="bucket=${{ vars.TF_STATE_BUCKET }}" -backend-config="key=production.tfstate"
+          terraform apply -auto-approve -var env=production -var image_repository=${{ needs.image.outputs.repository }} -var image_tag=${{ github.sha }} -var cloudflare_account_id=${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Smoke test
+        run: curl --fail --retry 10 --retry-delay 10 "${{ vars.PRODUCTION_URL }}/api/health"

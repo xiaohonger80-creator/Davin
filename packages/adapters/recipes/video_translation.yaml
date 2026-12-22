@@ -1,0 +1,19 @@
+id: video_translation
+version: 1
+name_km: បកប្រែ និងបញ្ចូលសំឡេងវីដេអូ
+name_en: Video translation (dubbing)
+triggers: [dub, dubbing, translate this video, translation, into khmer, បកប្រែ, បញ្ចូលសំឡេង, ដាក់សំឡេងខ្មែរ]
+inputs:
+  - { id: footage, kind: video, required: true, ask_km: "សូមផ្ញើវីដេអូដែលត្រូវបកប្រែ", ask_en: "Please upload the video to translate" }
+  - { id: target, kind: text, required: false, ask_km: "បកប្រែជាភាសាអ្វី?", ask_en: "Translate into which language?" }
+defaults: { aspect: source, durationSec: 60, platform: youtube, variants: 1, shotSec: 6, preference: balanced }
+nodes:
+  - { id: transcribe, agent: captioner, task: "Transcribe source speech with word timings", inputs: [footage], gen: { kind: asr, mode: asr, durationSec: total } }
+  - { id: translate, agent: scriptwriter, task: "Translate segment by segment keeping timing; the user reviews it in the app", inputs: [transcribe], checkpoint: true }
+  - { id: voice, agent: voice, task: "Target-language voice per segment (clone only with consent)", inputs: [translate], gen: { kind: tts, mode: tts } }
+  - { id: isolate, agent: audio_mixer, task: "Separate the original voice from music/ambience", inputs: [footage], gen: { kind: audio, mode: isolate, durationSec: total } }
+  - { id: lipsync, agent: lipsync_avatar, task: "Lip-sync the speaker to the new voice", inputs: [voice], gen: { kind: lipsync, mode: lipsync, durationSec: total, count: 1 } }
+  - { id: captions, agent: captioner, task: "Captions in the target language", inputs: [translate, voice] }
+  - { id: mix, agent: audio_mixer, task: "New voice over the original ambience/music", inputs: [voice, isolate] }
+  - { id: qc, agent: qc_reviewer, task: "QC incl. lip-sync and caption sync", inputs: [lipsync, captions, mix], checkpoint: true }
+qc: [caption_sync, lipsync, loudness, khmer_text, consent]

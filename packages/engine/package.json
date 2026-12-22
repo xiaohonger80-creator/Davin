@@ -1,0 +1,20 @@
+{
+  "name": "@kvaos/engine",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./entry": "./src/entry.ts"
+  },
+  "dependencies": {
+    "@kvaos/shared": "*",
+    "@remotion/google-fonts": "4.0.551",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "remotion": "4.0.551",
+    "zod": "^3.25.0"
+  }
+}

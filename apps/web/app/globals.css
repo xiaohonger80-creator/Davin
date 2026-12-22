@@ -1,0 +1,98 @@
+@import "tailwindcss";
+@import "@kvaos/ui/tokens.css";
+
+@theme {
+  --color-bg: var(--kv-bg);
+  --color-surface: var(--kv-surface);
+  --color-surface-2: var(--kv-surface-2);
+  --color-line: var(--kv-border);
+  --color-ink: var(--kv-text);
+  --color-muted: var(--kv-muted);
+  --color-primary: var(--kv-primary);
+  --color-accent: var(--kv-accent);
+  --color-success: var(--kv-success);
+  --color-warning: var(--kv-warning);
+  --color-danger: var(--kv-danger);
+}
+
+html,
+body {
+  background: var(--kv-bg);
+  color: var(--kv-text);
+  font-family: var(--font-khmer), var(--font-latin), sans-serif;
+  line-height: 1.6;
+}
+
+:focus-visible {
+  outline: 2px solid var(--kv-accent);
+  outline-offset: 2px;
+}
+
+.card {
+  background: var(--kv-surface);
+  border: 1px solid var(--kv-border);
+  border-radius: var(--kv-radius);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border-radius: 10px;
+  padding: 0.5rem 1rem;
+  font-weight: 600;
+  font-size: 0.95rem;
+  border: 1px solid var(--kv-border);
+  background: var(--kv-surface-2);
+  color: var(--kv-text);
+  cursor: pointer;
+}
+.btn:hover { border-color: var(--kv-accent); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-primary { background: var(--kv-primary); border-color: transparent; color: white; }
+.btn-primary:hover { background: var(--kv-primary-hover); }
+
+.input {
+  width: 100%;
+  border-radius: 10px;
+  padding: 0.55rem 0.8rem;
+  background: var(--kv-bg);
+  border: 1px solid var(--kv-border);
+  color: var(--kv-text);
+}
+
+.skeleton {
+  background: linear-gradient(90deg, var(--kv-surface) 25%, var(--kv-surface-2) 50%, var(--kv-surface) 75%);
+  background-size: 200% 100%;
+  animation: kv-shimmer 1.4s infinite;
+  border-radius: 8px;
+}
+@keyframes kv-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton { animation: none; }
+}
+
+/* Public site background: Angkor Wat at sunrise, softened by a wash of the page colour so text stays readable.
+   The photo is attached after the page has loaded (html.bg-ready), then fades in, so it never delays the first paint. */
+.site-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  --wash: linear-gradient(180deg,
+      color-mix(in srgb, var(--kv-bg) 45%, transparent) 0%,
+      color-mix(in srgb, var(--kv-bg) 55%, transparent) 50%,
+      color-mix(in srgb, var(--kv-bg) 68%, transparent) 100%);
+  background-size: cover;
+  background-position: center 40%;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+.bg-ready .site-bg { background-image: var(--wash), url("/media/bg-angkor.webp"); opacity: 1; }
+@media (max-width: 767px) {
+  .bg-ready .site-bg { background-image: var(--wash), url("/media/bg-angkor-mobile.webp"); }
+}
+@media (prefers-reduced-motion: reduce) { .site-bg { transition: none; } }/* Cards on the public site let the photo glow through slightly. */
+.site-shell .card { background: color-mix(in srgb, var(--kv-surface) 86%, transparent); backdrop-filter: blur(6px); }

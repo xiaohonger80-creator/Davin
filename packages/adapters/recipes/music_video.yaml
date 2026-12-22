@@ -1,0 +1,19 @@
+id: music_video
+version: 1
+name_km: វីដេអូចម្រៀង (MV)
+name_en: Music video
+triggers: [music video, mv, song, lyrics, ចម្រៀង, បទចម្រៀង, វីដេអូចម្រៀង]
+inputs:
+  - { id: song, kind: audio, required: true, ask_km: "សូមផ្ញើបទចម្រៀង (ឯកសារសំឡេង)", ask_en: "Please upload the song (audio file)" }
+  - { id: concept, kind: text, required: false, ask_km: "គំនិតរូបភាព ឬរចនាប័ទ្ម?", ask_en: "Visual idea or style?" }
+defaults: { aspect: "16:9", durationSec: 180, platform: youtube, variants: 1, shotSec: 4, preference: balanced }
+nodes:
+  - { id: beats, agent: music_sfx, task: "Beat map: BPM, beats, bars, sections (intro/verse/chorus)", inputs: [song] }
+  - { id: lyrics, agent: captioner, task: "Lyrics with timings (transcribe if not given)", inputs: [song] }
+  - { id: concept, agent: scriptwriter, task: "Visual concept and one scene idea per section", inputs: [beats, lyrics], checkpoint: true }
+  - { id: keyframes, agent: image_gen, task: "Key frames per scene in one style lock", inputs: [concept], gen: { kind: image, mode: t2i, count: shots } }
+  - { id: clips, agent: video_gen, task: "Clips per scene, length = bars", inputs: [keyframes, beats], gen: { kind: video, mode: i2v, durationSec: shot, count: shots } }
+  - { id: edit, agent: editor, task: "Cut on bars and section changes (snap to the beat map)", inputs: [clips, beats] }
+  - { id: lyric_captions, agent: captioner, task: "Karaoke-style Khmer lyric captions", inputs: [lyrics, edit] }
+  - { id: qc, agent: qc_reviewer, task: "QC", inputs: [edit, lyric_captions], checkpoint: true }
+qc: [length, beat_sync, flicker, khmer_text, baked_text, music_licence]

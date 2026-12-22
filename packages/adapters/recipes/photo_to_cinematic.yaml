@@ -1,0 +1,14 @@
+id: photo_to_cinematic
+version: 1
+name_km: ធ្វើចលនារូបថតបែបភាពយន្ត
+name_en: Photo to cinematic
+triggers: [animate this photo, animate, photo, image to video, bring to life, crash zoom, ធ្វើចលនា, រូបថត]
+inputs:
+  - { id: photo, kind: image, required: true, ask_km: "សូមផ្ញើរូបថត", ask_en: "Please upload the photo" }
+defaults: { aspect: "9:16", durationSec: 5, platform: tiktok, variants: 1, shotSec: 5, preference: balanced }
+nodes:
+  - { id: preset, agent: camera_vfx, task: "Pick the camera preset (and VFX) from the request", inputs: [photo] }
+  - { id: animate, agent: video_gen, task: "Image-to-video with the preset", inputs: [photo, preset], gen: { kind: video, mode: i2v, durationSec: total, count: 1 } }
+  - { id: upscale, agent: image_gen, task: "Optional upscale of the source photo", inputs: [photo], gen: { kind: upscale, mode: upscale, count: 1 }, optional: true }
+  - { id: place, agent: editor, task: "Place on the timeline", inputs: [animate] }
+qc: [length, flicker, baked_text]

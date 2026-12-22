@@ -1,0 +1,19 @@
+id: khmer_story_2d
+version: 1
+name_km: រឿងនិទានខ្មែរ 2D
+name_en: Khmer 2D story
+triggers: [bedtime story, kids story, children, fairy tale, 2d animation, cartoon, រឿងនិទាន, កុមារ, គំនូរជីវចល, តុក្កតា]
+inputs:
+  - { id: idea, kind: text, required: true, ask_km: "រឿងអំពីអ្វី?", ask_en: "What is the story about?" }
+defaults: { aspect: "16:9", durationSec: 90, platform: youtube, variants: 1, shotSec: 6, preference: balanced }
+nodes:
+  - { id: story, agent: scriptwriter, task: "Gentle Khmer story in scenes, child-safe", checkpoint: true }
+  - { id: characters, agent: character, task: "2D character sheets with one style lock", inputs: [story], gen: { kind: image, mode: t2i, count: 4 } }
+  - { id: scenes, agent: image_gen, task: "Scene illustrations with character references", inputs: [story, characters], gen: { kind: image, mode: ref-id, count: shots } }
+  - { id: motion, agent: video_gen, task: "Gentle motion per scene (slow push, drift)", inputs: [scenes], gen: { kind: video, mode: i2v, durationSec: shot, count: shots } }
+  - { id: narration, agent: voice, task: "Warm Khmer narration", inputs: [story], gen: { kind: tts, mode: tts } }
+  - { id: music, agent: music_sfx, task: "Soft lullaby music", gen: { kind: music, mode: t2m, durationSec: total } }
+  - { id: captions, agent: captioner, task: "Large, readable Khmer captions", inputs: [narration] }
+  - { id: edit, agent: editor, task: "Assemble to the narration", inputs: [motion, narration, music, captions] }
+  - { id: qc, agent: qc_reviewer, task: "QC (child-safe)", inputs: [edit], checkpoint: true }
+qc: [length, loudness, caption_sync, khmer_text, identity, flicker, baked_text]

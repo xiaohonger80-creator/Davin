@@ -1,0 +1,199 @@
+# VFX presets (section 5). Added to the prompt of a generated shot; `preview.anim` drives the picker preview.
+
+- id: fire_engulf
+  category: elements
+  label_km: ភ្លើងឆេះ
+  label_en: Fire Engulf
+  intent: flames rise and wrap the subject without harming it
+  preview: { anim: flicker, tint: "#ff7a1a" }
+  model_overrides:
+    default: { prompt_suffix: "realistic flames rise and engulf the subject, glowing embers" }
+
+- id: explosion
+  category: elements
+  label_km: ការផ្ទុះ
+  label_en: Explosion
+  intent: a big fireball explosion in the background
+  preview: { anim: punch, tint: "#ff9a3c" }
+  model_overrides:
+    default: { prompt_suffix: "a huge fiery explosion in the background, debris and shockwave" }
+
+- id: smoke
+  category: elements
+  label_km: ផ្សែង
+  label_en: Smoke
+  intent: thick smoke drifts through the frame
+  preview: { anim: drift, tint: "#9aa0a6" }
+  model_overrides:
+    default: { prompt_suffix: "thick smoke slowly drifts through the frame" }
+
+- id: rain
+  category: weather
+  label_km: ភ្លៀង
+  label_en: Rain
+  intent: heavy rain with splashes and wet reflections
+  preview: { anim: fall, tint: "#7fb2ff" }
+  model_overrides:
+    default: { prompt_suffix: "heavy rain falling, splashes and wet reflections" }
+
+- id: snow
+  category: weather
+  label_km: ព្រិលធ្លាក់
+  label_en: Snowfall
+  intent: soft snowflakes falling
+  preview: { anim: fall, tint: "#ffffff" }
+  model_overrides:
+    default: { prompt_suffix: "soft snowflakes gently falling" }
+
+- id: lightning
+  category: weather
+  label_km: ផ្លេកបន្ទោរ
+  label_en: Lightning
+  intent: lightning strikes light up the scene
+  preview: { anim: flash, tint: "#cfe3ff" }
+  model_overrides:
+    default: { prompt_suffix: "dramatic lightning strikes flash across the sky, lighting the scene" }
+
+- id: god_rays
+  category: light
+  label_km: កាំរស្មីព្រះអាទិត្យ
+  label_en: God Rays
+  intent: beams of sunlight through trees or clouds
+  preview: { anim: glow, tint: "#ffe08a" }
+  model_overrides:
+    default: { prompt_suffix: "volumetric god rays of sunlight streaming through, dust in the air" }
+
+- id: light_leaks
+  category: light
+  label_km: ពន្លឺលេចចូល
+  label_en: Light Leaks
+  intent: warm film light leaks wash over the image
+  preview: { anim: glow, tint: "#ff9f6b" }
+  model_overrides:
+    default: { prompt_suffix: "warm analog film light leaks washing over the image" }
+
+- id: neon_glow
+  category: light
+  label_km: ពន្លឺនីអុង
+  label_en: Neon Glow
+  intent: vivid neon edge light, night city mood
+  preview: { anim: glow, tint: "#c04bff" }
+  model_overrides:
+    default: { prompt_suffix: "vivid neon glow lighting, pink and cyan, night mood" }
+
+- id: sparkles
+  category: light
+  label_km: ពន្លឺភ្លឺផ្លេកៗ
+  label_en: Sparkles
+  intent: magical sparkles twinkle around the subject
+  preview: { anim: twinkle, tint: "#fff3b0" }
+  model_overrides:
+    default: { prompt_suffix: "magical golden sparkles twinkle around the subject" }
+
+- id: fireworks
+  category: light
+  label_km: កាំជ្រួច
+  label_en: Fireworks
+  intent: colourful fireworks burst in the night sky
+  preview: { anim: twinkle, tint: "#ff5fa2" }
+  model_overrides:
+    default: { prompt_suffix: "colorful fireworks bursting in the night sky" }
+
+- id: glitch
+  category: digital
+  label_km: ខូចរូបភាព (Glitch)
+  label_en: Glitch
+  intent: digital glitch, RGB split and scan lines
+  preview: { anim: glitch }
+  model_overrides:
+    default: { prompt_suffix: "digital glitch effect, RGB split, scan lines, datamosh" }
+
+- id: hologram
+  category: digital
+  label_km: រូបភាពហូឡូក្រាម
+  label_en: Hologram
+  intent: the subject becomes a translucent blue hologram
+  preview: { anim: glitch, tint: "#5fd4ff" }
+  model_overrides:
+    default: { prompt_suffix: "the subject appears as a translucent blue hologram with scan lines" }
+
+- id: disintegrate
+  category: transform
+  label_km: រលាយជាធូលី
+  label_en: Disintegration
+  intent: the subject breaks into particles and blows away
+  preview: { anim: dissolve }
+  model_overrides:
+    default: { prompt_suffix: "the subject disintegrates into dust particles that blow away in the wind" }
+
+- id: morph
+  category: transform
+  label_km: ប្ដូររូបរាង (Morph)
+  label_en: Morph
+  intent: one shape smoothly transforms into another
+  preview: { anim: morph }
+  model_overrides:
+    default: { prompt_suffix: "seamless morphing transformation from one form into another" }
+
+- id: shatter
+  category: transform
+  label_km: បែកខ្ចាយដូចកញ្ចក់
+  label_en: Shatter
+  intent: the image or object shatters like glass
+  preview: { anim: punch }
+  model_overrides:
+    default: { prompt_suffix: "the object shatters like glass into flying shards in slow motion" }
+
+- id: freeze_frost
+  category: transform
+  label_km: កកក្លាយជាទឹកកក
+  label_en: Freeze
+  intent: frost spreads and freezes the subject
+  preview: { anim: glow, tint: "#bfe8ff" }
+  model_overrides:
+    default: { prompt_suffix: "frost spreads quickly and freezes the subject into ice" }
+
+- id: levitate
+  category: magic
+  label_km: អណ្ដែតលើអាកាស
+  label_en: Levitate
+  intent: the subject or objects float up into the air
+  preview: { anim: float }
+  model_overrides:
+    default: { prompt_suffix: "the subject slowly levitates and floats up into the air" }
+
+- id: portal
+  category: magic
+  label_km: ច្រកវេទមន្ត
+  label_en: Portal
+  intent: a glowing swirling portal opens
+  preview: { anim: spin, tint: "#7c5cff" }
+  model_overrides:
+    default: { prompt_suffix: "a glowing swirling magical portal opens in the air" }
+
+- id: water_splash
+  category: elements
+  label_km: ទឹកខ្ទាត
+  label_en: Water Splash
+  intent: water splashes around the product in slow motion
+  preview: { anim: punch, tint: "#6fd0ff" }
+  model_overrides:
+    default: { prompt_suffix: "fresh water splashes around the product in slow motion, droplets" }
+
+- id: petals_fall
+  category: nature
+  label_km: ផ្កាជ្រុះ
+  label_en: Falling Petals
+  intent: flower petals drift down through the frame
+  preview: { anim: fall, tint: "#ffb3c8" }
+  model_overrides:
+    default: { prompt_suffix: "flower petals gently drift down through the frame" }
+
+- id: dust_particles
+  category: nature
+  label_km: ធូលីអណ្ដែត
+  label_en: Floating Dust
+  intent: fine dust or pollen floats in the light
+  preview: { anim: twinkle, tint: "#f2d9a0" }
+  model_overrides:
+    default: { prompt_suffix: "fine dust particles float in the warm light" }

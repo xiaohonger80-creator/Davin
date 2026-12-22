@@ -1,0 +1,17 @@
+id: podcast_to_clips
+version: 1
+name_km: កាត់ Podcast ជាវីដេអូខ្លី
+name_en: Podcast to clips
+triggers: [podcast, clips, shorts from, highlights, interview, ផតខាស, បទសម្ភាសន៍, កាត់ខ្លី]
+inputs:
+  - { id: footage, kind: video, required: true, ask_km: "សូមផ្ញើវីដេអូ Podcast", ask_en: "Please upload the podcast video" }
+  - { id: count, kind: number, required: false, ask_km: "ចង់បានប៉ុន្មានក្លីប?", ask_en: "How many clips?" }
+defaults: { aspect: "9:16", durationSec: 45, platform: tiktok, variants: 5, shotSec: 45, preference: fast }
+nodes:
+  - { id: transcribe, agent: captioner, task: "Transcribe with word timings and speakers", inputs: [footage], gen: { kind: asr, mode: asr, durationSec: total } }
+  - { id: highlights, agent: editor, task: "Score highlights (hook strength, standalone, emotion, length) and pick the top {variants}", inputs: [transcribe], checkpoint: true }
+  - { id: reframe, agent: editor, task: "Reframe 9:16 following the speaking face", inputs: [highlights] }
+  - { id: hooks, agent: scriptwriter, task: "Hook title per clip (Khmer)", inputs: [highlights] }
+  - { id: captions, agent: captioner, task: "Word-timed captions per clip", inputs: [reframe] }
+  - { id: qc, agent: qc_reviewer, task: "QC each clip", inputs: [captions, hooks], checkpoint: true }
+qc: [hook_3s, length, caption_sync, safe_margins, loudness]

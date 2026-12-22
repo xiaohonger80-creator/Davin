@@ -1,0 +1,563 @@
+# Camera-motion presets (section 5). `model_overrides.<model id>` wins over `default`.
+# `preview.anim` drives the animated preview in the preset picker (CSS on a sample frame).
+# Free video models have no camera-control API, so every preset is a prompt suffix there.
+
+- id: static_locked
+  category: static
+  label_km: ថតនឹង (កាមេរ៉ាមិនកម្រើក)
+  label_en: Static (Locked-off)
+  intent: camera does not move at all; only the subject moves
+  preview: { anim: static }
+  model_overrides:
+    default: { prompt_suffix: "static locked-off camera, tripod shot, no camera movement" }
+
+- id: slow_push_in
+  category: dolly
+  label_km: រុញចូលយឺតៗ
+  label_en: Slow Push-In
+  intent: gentle forward move toward the subject over the whole shot
+  preview: { anim: zoom-in }
+  model_overrides:
+    default: { prompt_suffix: "the camera slowly pushes in toward the subject" }
+    ltx-video: { prompt_suffix: "slow dolly in, camera moves forward smoothly" }
+
+- id: slow_pull_out
+  category: dolly
+  label_km: ដកថយយឺតៗ
+  label_en: Slow Pull-Out
+  intent: gentle backward move away from the subject
+  preview: { anim: zoom-out }
+  model_overrides:
+    default: { prompt_suffix: "the camera slowly pulls back away from the subject" }
+
+- id: dolly_in
+  category: dolly
+  label_km: ដូលីចូល
+  label_en: Dolly In
+  intent: steady forward dolly at walking speed
+  preview: { anim: zoom-in, speed: 1.4 }
+  model_overrides:
+    default: { prompt_suffix: "smooth dolly in shot, camera moves forward on a track" }
+
+- id: dolly_out
+  category: dolly
+  label_km: ដូលីចេញ
+  label_en: Dolly Out
+  intent: steady backward dolly revealing more of the scene
+  preview: { anim: zoom-out, speed: 1.4 }
+  model_overrides:
+    default: { prompt_suffix: "smooth dolly out shot, camera moves backward on a track" }
+
+- id: crash_zoom_in
+  category: zoom
+  label_km: ពង្រីកលឿនភ្លាម
+  label_en: Crash Zoom In
+  intent: sudden fast push-in toward subject, 0.4 s, slight motion blur
+  preview: { anim: zoom-in-fast }
+  model_overrides:
+    default: { prompt_suffix: "the camera rapidly crash-zooms toward the subject, fast zoom with motion blur" }
+    ltx-video: { prompt_suffix: "fast crash zoom in" }
+
+- id: crash_zoom_out
+  category: zoom
+  label_km: បង្រួមលឿនភ្លាម
+  label_en: Crash Zoom Out
+  intent: sudden fast zoom out revealing the surroundings
+  preview: { anim: zoom-out-fast }
+  model_overrides:
+    default: { prompt_suffix: "sudden fast crash zoom out revealing the surroundings, motion blur" }
+
+- id: zoom_burst
+  category: zoom
+  label_km: ពង្រីកភ្លាមៗ (Punch-in)
+  label_en: Punch-In
+  intent: quick small zoom for emphasis on a beat
+  preview: { anim: punch }
+  model_overrides:
+    default: { prompt_suffix: "quick punch-in zoom on the subject for emphasis" }
+
+- id: zoom_out_reveal
+  category: zoom
+  label_km: បង្រួមបង្ហាញទិដ្ឋភាព
+  label_en: Zoom-Out Reveal
+  intent: slow optical zoom out from a detail to the whole scene
+  preview: { anim: zoom-out }
+  model_overrides:
+    default: { prompt_suffix: "slow zoom out from a close detail revealing the wide scene" }
+
+- id: truck_left
+  category: truck
+  label_km: រំកិលទៅឆ្វេង
+  label_en: Truck Left
+  intent: camera slides sideways to the left, parallel to the subject
+  preview: { anim: truck-left }
+  model_overrides:
+    default: { prompt_suffix: "the camera trucks left, sliding sideways smoothly" }
+
+- id: truck_right
+  category: truck
+  label_km: រំកិលទៅស្ដាំ
+  label_en: Truck Right
+  intent: camera slides sideways to the right, parallel to the subject
+  preview: { anim: truck-right }
+  model_overrides:
+    default: { prompt_suffix: "the camera trucks right, sliding sideways smoothly" }
+
+- id: pan_left
+  category: pan
+  label_km: បង្វិលទៅឆ្វេង
+  label_en: Pan Left
+  intent: camera rotates horizontally to the left from a fixed point
+  preview: { anim: pan-left }
+  model_overrides:
+    default: { prompt_suffix: "slow pan left across the scene" }
+
+- id: pan_right
+  category: pan
+  label_km: បង្វិលទៅស្ដាំ
+  label_en: Pan Right
+  intent: camera rotates horizontally to the right from a fixed point
+  preview: { anim: pan-right }
+  model_overrides:
+    default: { prompt_suffix: "slow pan right across the scene" }
+
+- id: whip_pan_left
+  category: pan
+  label_km: បង្វិលរហ័សទៅឆ្វេង
+  label_en: Whip Pan Left
+  intent: very fast pan with strong motion blur, used as a transition
+  preview: { anim: whip-left }
+  model_overrides:
+    default: { prompt_suffix: "fast whip pan to the left with strong motion blur" }
+
+- id: whip_pan_right
+  category: pan
+  label_km: បង្វិលរហ័សទៅស្ដាំ
+  label_en: Whip Pan Right
+  intent: very fast pan with strong motion blur, used as a transition
+  preview: { anim: whip-right }
+  model_overrides:
+    default: { prompt_suffix: "fast whip pan to the right with strong motion blur" }
+
+- id: tilt_up
+  category: tilt
+  label_km: ងើបឡើងលើ
+  label_en: Tilt Up
+  intent: camera rotates upward from a fixed point
+  preview: { anim: tilt-up }
+  model_overrides:
+    default: { prompt_suffix: "the camera tilts up slowly" }
+
+- id: tilt_down
+  category: tilt
+  label_km: ឱនចុះក្រោម
+  label_en: Tilt Down
+  intent: camera rotates downward from a fixed point
+  preview: { anim: tilt-down }
+  model_overrides:
+    default: { prompt_suffix: "the camera tilts down slowly" }
+
+- id: tilt_reveal_up
+  category: tilt
+  label_km: ងើបបង្ហាញ
+  label_en: Tilt-Up Reveal
+  intent: start on the ground or feet, tilt up to reveal the subject
+  preview: { anim: tilt-up, speed: 0.8 }
+  model_overrides:
+    default: { prompt_suffix: "camera starts low on the ground and tilts up to reveal the subject" }
+
+- id: pedestal_up
+  category: pedestal
+  label_km: លើកកាមេរ៉ាឡើង
+  label_en: Pedestal Up
+  intent: camera rises vertically without tilting
+  preview: { anim: rise }
+  model_overrides:
+    default: { prompt_suffix: "the camera rises straight up, pedestal up movement" }
+
+- id: pedestal_down
+  category: pedestal
+  label_km: បន្ទាបកាមេរ៉ាចុះ
+  label_en: Pedestal Down
+  intent: camera lowers vertically without tilting
+  preview: { anim: lower }
+  model_overrides:
+    default: { prompt_suffix: "the camera lowers straight down, pedestal down movement" }
+
+- id: crane_up
+  category: crane
+  label_km: ក្រេនឡើង
+  label_en: Crane Up
+  intent: big sweeping rise on a crane, ending high above the subject
+  preview: { anim: crane-up }
+  model_overrides:
+    default: { prompt_suffix: "sweeping crane shot rising high above the scene" }
+
+- id: crane_down
+  category: crane
+  label_km: ក្រេនចុះ
+  label_en: Crane Down
+  intent: big sweeping descent from high above down to the subject
+  preview: { anim: crane-down }
+  model_overrides:
+    default: { prompt_suffix: "sweeping crane shot descending from high above down to the subject" }
+
+- id: jib_reveal_down
+  category: crane
+  label_km: ចុះបង្ហាញ
+  label_en: Jib-Down Reveal
+  intent: start above an object (trees, sign) and lower to reveal the scene behind it
+  preview: { anim: crane-down, speed: 0.8 }
+  model_overrides:
+    default: { prompt_suffix: "jib shot lowering from above the foreground to reveal the scene behind" }
+
+- id: orbit_90_left
+  category: orbit
+  label_km: វិលជុំ ៩០° ទៅឆ្វេង
+  label_en: Orbit 90° Left
+  intent: quarter circle around the subject, moving left
+  preview: { anim: orbit-left }
+  model_overrides:
+    default: { prompt_suffix: "the camera orbits 90 degrees around the subject to the left" }
+
+- id: orbit_90_right
+  category: orbit
+  label_km: វិលជុំ ៩០° ទៅស្ដាំ
+  label_en: Orbit 90° Right
+  intent: quarter circle around the subject, moving right
+  preview: { anim: orbit-right }
+  model_overrides:
+    default: { prompt_suffix: "the camera orbits 90 degrees around the subject to the right" }
+
+- id: orbit_180
+  category: orbit
+  label_km: វិលជុំ ១៨០°
+  label_en: Orbit 180°
+  intent: half circle around the subject, ending on the other side
+  preview: { anim: orbit-right, speed: 1.3 }
+  model_overrides:
+    default: { prompt_suffix: "the camera orbits 180 degrees around the subject" }
+
+- id: orbit_360
+  category: orbit
+  label_km: វិលជុំ ៣៦០°
+  label_en: Orbit 360°
+  intent: full circle around the subject
+  preview: { anim: orbit-360 }
+  model_overrides:
+    default: { prompt_suffix: "the camera circles 360 degrees all the way around the subject" }
+
+- id: arc_left
+  category: orbit
+  label_km: ធ្នូទៅឆ្វេង
+  label_en: Arc Left
+  intent: short curved move left keeping the subject centred
+  preview: { anim: orbit-left, speed: 0.7 }
+  model_overrides:
+    default: { prompt_suffix: "slow arc shot moving left around the subject, subject stays centered" }
+
+- id: arc_right
+  category: orbit
+  label_km: ធ្នូទៅស្ដាំ
+  label_en: Arc Right
+  intent: short curved move right keeping the subject centred
+  preview: { anim: orbit-right, speed: 0.7 }
+  model_overrides:
+    default: { prompt_suffix: "slow arc shot moving right around the subject, subject stays centered" }
+
+- id: spiral_in
+  category: orbit
+  label_km: វិលចូល
+  label_en: Spiral In
+  intent: orbit while pushing in, ending close on the subject
+  preview: { anim: spiral }
+  model_overrides:
+    default: { prompt_suffix: "the camera spirals in toward the subject, orbiting while moving closer" }
+
+- id: product_turntable
+  category: orbit
+  label_km: បង្វិលផលិតផល
+  label_en: Product Turntable
+  intent: product rotates slowly on a turntable, camera fixed, clean studio light
+  preview: { anim: spin }
+  model_overrides:
+    default: { prompt_suffix: "the product rotates slowly on a turntable, studio lighting, static camera" }
+
+- id: handheld
+  category: handheld
+  label_km: កាន់ដោយដៃ
+  label_en: Handheld
+  intent: natural small shakes, documentary feel
+  preview: { anim: shake }
+  model_overrides:
+    default: { prompt_suffix: "handheld camera with natural subtle shake, documentary style" }
+
+- id: handheld_walk
+  category: handheld
+  label_km: ដើរនិយាយ កាន់ដោយដៃ
+  label_en: Walk-and-Talk Handheld
+  intent: camera walks backward in front of a talking subject
+  preview: { anim: shake-forward }
+  model_overrides:
+    default: { prompt_suffix: "handheld walk-and-talk shot, camera walks backward in front of the person" }
+
+- id: floating_glide
+  category: handheld
+  label_km: រអិលទន់ៗ (ជីមប៊ល)
+  label_en: Floating Gimbal Glide
+  intent: smooth floating gimbal move, dreamy
+  preview: { anim: drift }
+  model_overrides:
+    default: { prompt_suffix: "smooth floating gimbal shot gliding gently through the scene" }
+
+- id: snorricam
+  category: handheld
+  label_km: កាមេរ៉ាភ្ជាប់នឹងខ្លួន
+  label_en: Snorricam
+  intent: camera rigged to the actor; face fixed, world moves around
+  preview: { anim: snorri }
+  model_overrides:
+    default: { prompt_suffix: "snorricam shot, camera fixed to the person's body, face stays still while the background moves" }
+
+- id: fpv_drone
+  category: drone
+  label_km: ដ្រូន FPV ហោះមុជ
+  label_en: FPV Drone Dive
+  intent: fast agile FPV drone flight diving and weaving through the scene
+  preview: { anim: fpv }
+  model_overrides:
+    default: { prompt_suffix: "fast FPV drone shot diving and weaving through the scene" }
+
+- id: drone_rise_reveal
+  category: drone
+  label_km: ដ្រូនហោះឡើងបង្ហាញ
+  label_en: Drone Rise Reveal
+  intent: drone rises from close to the ground revealing the landscape
+  preview: { anim: crane-up, speed: 1.2 }
+  model_overrides:
+    default: { prompt_suffix: "aerial drone rises from near the ground revealing the vast landscape" }
+
+- id: drone_flyover
+  category: drone
+  label_km: ដ្រូនហោះពីលើ
+  label_en: Drone Flyover
+  intent: drone flies forward over the landscape
+  preview: { anim: flyover }
+  model_overrides:
+    default: { prompt_suffix: "aerial drone flyover moving forward over the landscape" }
+
+- id: aerial_topdown
+  category: drone
+  label_km: មើលពីលើចុះត្រង់
+  label_en: Aerial Top-Down
+  intent: bird's-eye view straight down, slow drift
+  preview: { anim: topdown }
+  model_overrides:
+    default: { prompt_suffix: "top-down bird's-eye aerial view looking straight down, slow drift" }
+
+- id: overhead
+  category: angle
+  label_km: ពីលើក្បាល
+  label_en: Overhead
+  intent: camera directly above the subject (table, hands, food)
+  preview: { anim: topdown, speed: 0.6 }
+  model_overrides:
+    default: { prompt_suffix: "overhead shot directly above the subject" }
+
+- id: low_angle_hero
+  category: angle
+  label_km: មុំទាបវីរបុរស
+  label_en: Low-Angle Hero
+  intent: camera low looking up, the subject looks powerful
+  preview: { anim: hero }
+  model_overrides:
+    default: { prompt_suffix: "low-angle hero shot looking up at the subject, powerful and heroic" }
+
+- id: high_angle
+  category: angle
+  label_km: មុំខ្ពស់
+  label_en: High Angle
+  intent: camera above looking down at the subject
+  preview: { anim: tilt-down, speed: 0.4 }
+  model_overrides:
+    default: { prompt_suffix: "high-angle shot looking down at the subject" }
+
+- id: dutch_angle
+  category: angle
+  label_km: មុំទេរ
+  label_en: Dutch Angle
+  intent: tilted horizon for tension or unease
+  preview: { anim: dutch }
+  model_overrides:
+    default: { prompt_suffix: "dutch angle with a tilted horizon, tense mood" }
+
+- id: barrel_roll
+  category: angle
+  label_km: វិលជុំអ័ក្ស
+  label_en: Barrel Roll
+  intent: camera rolls around its lens axis
+  preview: { anim: roll }
+  model_overrides:
+    default: { prompt_suffix: "the camera does a slow barrel roll, rotating around its axis" }
+
+- id: pov
+  category: angle
+  label_km: មើលតាមភ្នែកតួអង្គ
+  label_en: POV
+  intent: first-person view through the character's eyes
+  preview: { anim: shake-forward, speed: 0.7 }
+  model_overrides:
+    default: { prompt_suffix: "first-person POV shot through the character's eyes, hands visible" }
+
+- id: over_the_shoulder
+  category: angle
+  label_km: ពីក្រោយស្មា
+  label_en: Over-the-Shoulder
+  intent: framed over one person's shoulder toward another
+  preview: { anim: drift, speed: 0.5 }
+  model_overrides:
+    default: { prompt_suffix: "over-the-shoulder shot, foreground shoulder out of focus" }
+
+- id: macro_closeup
+  category: framing
+  label_km: ថតជិតខ្លាំង (ម៉ាក្រូ)
+  label_en: Macro Close-Up
+  intent: extreme close detail, shallow depth of field
+  preview: { anim: zoom-in, speed: 0.5 }
+  model_overrides:
+    default: { prompt_suffix: "extreme macro close-up, shallow depth of field, fine detail" }
+
+- id: extreme_wide
+  category: framing
+  label_km: ថតឆ្ងាយបង្ហាញទីកន្លែង
+  label_en: Extreme Wide Establishing
+  intent: very wide shot that sets the location
+  preview: { anim: drift, speed: 0.3 }
+  model_overrides:
+    default: { prompt_suffix: "extreme wide establishing shot of the location" }
+
+- id: rack_focus
+  category: lens
+  label_km: ប្ដូរការផ្ដោតកែវ
+  label_en: Rack Focus
+  intent: focus shifts from foreground to background
+  preview: { anim: rack }
+  model_overrides:
+    default: { prompt_suffix: "rack focus, focus shifts from the foreground to the background" }
+
+- id: dolly_zoom_in
+  category: lens
+  label_km: ដូលីហ្សូម (វើទីហ្គោ)
+  label_en: Dolly Zoom (Vertigo)
+  intent: dolly in while zooming out; background warps, subject stays the same size
+  preview: { anim: vertigo }
+  model_overrides:
+    default: { prompt_suffix: "dolly zoom vertigo effect, the background stretches while the subject stays the same size" }
+
+- id: dolly_zoom_out
+  category: lens
+  label_km: ដូលីហ្សូមបញ្ច្រាស
+  label_en: Reverse Dolly Zoom
+  intent: dolly out while zooming in; background compresses toward the subject
+  preview: { anim: vertigo-out }
+  model_overrides:
+    default: { prompt_suffix: "reverse dolly zoom, background compresses toward the subject" }
+
+- id: parallax_drift
+  category: lens
+  label_km: រសាត់ប៉ារ៉ាឡាក់
+  label_en: Parallax Drift
+  intent: slow sideways drift with strong foreground/background parallax
+  preview: { anim: truck-right, speed: 0.5 }
+  model_overrides:
+    default: { prompt_suffix: "slow sideways drift with strong parallax between foreground and background" }
+
+- id: slow_motion
+  category: time
+  label_km: ចលនាយឺត
+  label_en: Slow Motion
+  intent: action plays in smooth slow motion
+  preview: { anim: slowmo }
+  model_overrides:
+    default: { prompt_suffix: "smooth slow motion, 120 fps look" }
+
+- id: bullet_time
+  category: time
+  label_km: ពេលវេលាឈប់ (Bullet Time)
+  label_en: Bullet Time
+  intent: time almost freezes while the camera orbits the action
+  preview: { anim: orbit-right, speed: 0.6 }
+  model_overrides:
+    default: { prompt_suffix: "bullet time effect, time frozen while the camera orbits around the action" }
+
+- id: timelapse
+  category: time
+  label_km: ពេលវេលាលឿន
+  label_en: Time-lapse
+  intent: hours pass in seconds (clouds, sun, crowds), camera fixed
+  preview: { anim: timelapse }
+  model_overrides:
+    default: { prompt_suffix: "time-lapse, clouds and light move quickly, static camera" }
+
+- id: hyperlapse
+  category: time
+  label_km: ពេលវេលាលឿន ពេលកំពុងធ្វើដំណើរ
+  label_en: Hyperlapse
+  intent: moving time-lapse travelling through a place
+  preview: { anim: flyover, speed: 1.6 }
+  model_overrides:
+    default: { prompt_suffix: "hyperlapse moving forward through the place, time passes quickly" }
+
+- id: tracking_follow
+  category: tracking
+  label_km: តាមពីក្រោយ
+  label_en: Tracking Follow
+  intent: camera follows behind the moving subject
+  preview: { anim: zoom-in, speed: 0.6 }
+  model_overrides:
+    default: { prompt_suffix: "tracking shot following behind the subject as they move" }
+
+- id: tracking_lead
+  category: tracking
+  label_km: ថយនៅមុខតួអង្គ
+  label_en: Leading Shot
+  intent: camera moves backward ahead of the subject walking toward it
+  preview: { anim: zoom-out, speed: 0.6 }
+  model_overrides:
+    default: { prompt_suffix: "leading tracking shot, camera moves backward in front of the subject walking toward camera" }
+
+- id: tracking_side
+  category: tracking
+  label_km: តាមពីចំហៀង
+  label_en: Side Tracking
+  intent: camera moves alongside the subject at the same speed
+  preview: { anim: truck-right }
+  model_overrides:
+    default: { prompt_suffix: "side tracking shot moving alongside the subject at the same speed" }
+
+- id: car_mount
+  category: tracking
+  label_km: ភ្ជាប់នឹងឡាន
+  label_en: Car Mount
+  intent: camera fixed to a moving vehicle, road rushing past
+  preview: { anim: shake-forward, speed: 1.5 }
+  model_overrides:
+    default: { prompt_suffix: "camera mounted on a moving car, the road rushes past" }
+
+- id: push_through
+  category: reveal
+  label_km: រុញឆ្លងកាត់
+  label_en: Push Through
+  intent: camera pushes through a window, leaves or gap into the scene
+  preview: { anim: zoom-in-fast, speed: 0.6 }
+  model_overrides:
+    default: { prompt_suffix: "the camera pushes through the window into the scene" }
+
+- id: reveal_from_behind
+  category: reveal
+  label_km: បង្ហាញពីក្រោយវត្ថុ
+  label_en: Reveal From Behind
+  intent: camera slides out from behind a foreground object to reveal the subject
+  preview: { anim: truck-left, speed: 0.8 }
+  model_overrides:
+    default: { prompt_suffix: "camera slides out from behind a foreground object to reveal the subject" }

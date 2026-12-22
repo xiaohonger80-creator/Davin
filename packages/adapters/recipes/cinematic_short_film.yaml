@@ -1,0 +1,23 @@
+id: cinematic_short_film
+version: 1
+name_km: ខ្សែភាពយន្តខ្លីបែបភាពយន្ត
+name_en: Cinematic short film
+triggers: [short film, film, movie, cinematic, drama, story film, ភាពយន្ត, រឿងខ្លី, ខ្សែភាពយន្ត]
+inputs:
+  - { id: idea, kind: text, required: true, ask_km: "រឿងនិយាយអំពីអ្វី?", ask_en: "What is the story about?" }
+defaults: { aspect: "16:9", durationSec: 120, platform: youtube, variants: 1, shotSec: 5, preference: best }
+nodes:
+  - { id: logline, agent: scriptwriter, task: "Logline and 3-act beat sheet", checkpoint: true }
+  - { id: script, agent: scriptwriter, task: "Script with Khmer dialogue, scene headings and timings", inputs: [logline], checkpoint: true }
+  - { id: characters, agent: character, task: "Character and location sheets (turnarounds, outfits, style lock)", inputs: [script], gen: { kind: image, mode: t2i, count: 6 } }
+  - { id: shot_list, agent: storyboard, task: "Shot list with framing, lens and camera presets per shot", inputs: [script, characters] }
+  - { id: keyframes, agent: image_gen, task: "Key frame per shot using the character references", inputs: [shot_list], gen: { kind: image, mode: ref-id, count: shots } }
+  - { id: shots, agent: video_gen, task: "Image-to-video per shot with the camera preset", inputs: [keyframes], gen: { kind: video, mode: i2v, durationSec: shot, count: shots } }
+  - { id: dialogue, agent: voice, task: "Dialogue per character (one voice each)", inputs: [script], gen: { kind: tts, mode: tts } }
+  - { id: lipsync, agent: lipsync_avatar, task: "Lip-sync dialogue shots", inputs: [shots, dialogue], gen: { kind: lipsync, mode: lipsync, durationSec: shot, count: 4 } }
+  - { id: sound, agent: music_sfx, task: "Score and SFX per scene", inputs: [shot_list], gen: { kind: music, mode: t2m, durationSec: total } }
+  - { id: edit, agent: editor, task: "Edit to the beat sheet, transitions, pacing", inputs: [lipsync, shots, sound] }
+  - { id: grade, agent: colorist, task: "Match shots and apply a filmic grade", inputs: [edit] }
+  - { id: captions, agent: captioner, task: "Khmer subtitles", inputs: [dialogue] }
+  - { id: qc, agent: qc_reviewer, task: "QC", inputs: [grade, captions], checkpoint: true }
+qc: [length, loudness, caption_sync, khmer_text, identity, faces_hands, flicker, baked_text, consent]

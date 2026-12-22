@@ -1,0 +1,17 @@
+id: talking_head_cleanup
+version: 1
+name_km: សម្អាតវីដេអូនិយាយ (Vlog)
+name_en: Talking-head cleanup
+triggers: [clean, vlog, subtitles, remove silence, fillers, cut my video, talking head, សម្អាត, អក្សររត់, កាត់វីដេអូ, វ្ល៉ុក]
+inputs:
+  - { id: footage, kind: video, required: true, ask_km: "សូមផ្ញើវីដេអូ", ask_en: "Please upload the video" }
+defaults: { aspect: "9:16", durationSec: 60, platform: tiktok, variants: 1, shotSec: 4, preference: balanced }
+nodes:
+  - { id: transcribe, agent: captioner, task: "Transcribe with word timings", inputs: [footage], gen: { kind: asr, mode: asr, durationSec: total } }
+  - { id: clean, agent: editor, task: "Remove fillers, silences > 0.7 s and repeated takes (one edit each)", inputs: [transcribe] }
+  - { id: zooms, agent: editor, task: "Jump-cut zooms on emphasis", inputs: [clean] }
+  - { id: audio, agent: audio_mixer, task: "Noise reduction and loudness", inputs: [clean] }
+  - { id: captions, agent: captioner, task: "Captions in the chosen style", inputs: [clean] }
+  - { id: broll, agent: video_gen, task: "Optional B-roll for 2–3 moments", inputs: [transcribe], gen: { kind: video, mode: t2v, durationSec: shot, count: 2 }, optional: true }
+  - { id: qc, agent: qc_reviewer, task: "QC", inputs: [zooms, audio, captions], checkpoint: true }
+qc: [loudness, caption_sync, khmer_text, safe_margins, hook_3s]

@@ -1,0 +1,57 @@
+# Local production-like stack: Postgres, S3 (MinIO), email catcher (Mailpit) and the app.
+#   docker compose -f infra/docker/docker-compose.yml up --build
+# App: http://localhost:3000 · Mail: http://localhost:8025 · MinIO console: http://localhost:9001
+# All passwords here are for this local stack only.
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: kvaos
+      POSTGRES_PASSWORD: kvaos-local-only
+      POSTGRES_DB: kvaos
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kvaos"]
+      interval: 5s
+      retries: 20
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: kvaos
+      MINIO_ROOT_PASSWORD: kvaos-local-only
+    ports: ["9001:9001"]
+    volumes: [minio:/data]
+  minio-init:
+    image: minio/mc:latest
+    depends_on: [minio]
+    entrypoint: >
+      /bin/sh -c "until mc alias set local http://minio:9000 kvaos kvaos-local-only; do sleep 1; done;
+      mc mb -p local/kvaos-media; exit 0"
+  mailpit:
+    image: axllent/mailpit:latest
+    ports: ["8025:8025"]
+  web:
+    build:
+      context: ../..
+      dockerfile: infra/docker/Dockerfile
+    depends_on:
+      postgres: { condition: service_healthy }
+      minio-init: { condition: service_completed_successfully }
+    ports: ["3000:3000"]
+    environment:
+      DATABASE_URL: postgres://kvaos:kvaos-local-only@postgres:5432/kvaos
+      KVAOS_APP_URL: http://localhost:3000
+      KVAOS_SESSION_SECRET: local-compose-only-change-me-000000000000
+      KVAOS_ALLOW_OUTBOX: "1"
+      S3_ENDPOINT: http://minio:9000
+      S3_REGION: us-east-1
+      S3_BUCKET: kvaos-media
+      S3_ACCESS_KEY_ID: kvaos
+      S3_SECRET_ACCESS_KEY: kvaos-local-only
+      S3_FORCE_PATH_STYLE: "1"
+    volumes: [appdata:/data]
+volumes:
+  pgdata: {}
+  minio: {}
+  appdata: {}

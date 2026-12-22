@@ -1,0 +1,17 @@
+id: app_promo
+version: 1
+name_km: វីដេអូផ្សព្វផ្សាយកម្មវិធី/គេហទំព័រ
+name_en: App or website promo
+triggers: [app, website, saas, software, promo for my site, demo, កម្មវិធី, គេហទំព័រ, វេបសាយ]
+inputs:
+  - { id: url, kind: url, required: true, ask_km: "តំណភ្ជាប់គេហទំព័រ ឬរូបថតអេក្រង់?", ask_en: "Website link or screenshots?" }
+defaults: { aspect: "16:9", durationSec: 45, platform: youtube, variants: 1, shotSec: 5, preference: balanced }
+nodes:
+  - { id: analyse, agent: researcher, task: "Read the site: features, audience, brand colours, screenshots", inputs: [url] }
+  - { id: script, agent: scriptwriter, task: "Feature-led script with CTA", inputs: [analyse], checkpoint: true }
+  - { id: mockups, agent: motion_graphics, task: "Device mock-ups with screenshots, kinetic feature titles", inputs: [script] }
+  - { id: voice, agent: voice, task: "Voice-over", inputs: [script], gen: { kind: tts, mode: tts } }
+  - { id: music, agent: music_sfx, task: "Modern tech music bed", gen: { kind: music, mode: t2m, durationSec: total } }
+  - { id: edit, agent: editor, task: "Assemble and time to VO", inputs: [mockups, voice, music] }
+  - { id: qc, agent: qc_reviewer, task: "QC", inputs: [edit], checkpoint: true }
+qc: [cta, length, loudness, khmer_text, safe_margins]

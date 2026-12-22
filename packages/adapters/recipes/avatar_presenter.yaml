@@ -1,0 +1,17 @@
+id: avatar_presenter
+version: 1
+name_km: រូបថតនិយាយ (Avatar)
+name_en: Avatar presenter
+triggers: [avatar, presenter, talking photo, my photo present, talking head from photo, រូបថតនិយាយ, អ្នកនិយាយ]
+inputs:
+  - { id: portrait, kind: image, required: true, ask_km: "សូមផ្ញើរូបថតមុខ (មនុស្សពិតត្រូវការការយល់ព្រម)", ask_en: "Please upload a portrait (a real person needs consent)" }
+  - { id: script, kind: text, required: true, ask_km: "អត្ថបទដែលត្រូវនិយាយ?", ask_en: "What should it say?" }
+defaults: { aspect: "9:16", durationSec: 30, platform: tiktok, variants: 1, shotSec: 10, preference: balanced }
+nodes:
+  - { id: consent, agent: qc_reviewer, task: "Check consent for a real person's face/voice", inputs: [portrait] }
+  - { id: voice, agent: voice, task: "Khmer TTS of the script", inputs: [script], gen: { kind: tts, mode: tts } }
+  - { id: avatar, agent: lipsync_avatar, task: "Talking avatar from the portrait and the voice", inputs: [portrait, voice, consent], gen: { kind: avatar, mode: avatar, durationSec: total, count: 1 } }
+  - { id: background, agent: motion_graphics, task: "Background and lower third", inputs: [avatar] }
+  - { id: captions, agent: captioner, task: "Captions", inputs: [voice] }
+  - { id: qc, agent: qc_reviewer, task: "QC", inputs: [avatar, background, captions], checkpoint: true }
+qc: [consent, lipsync, caption_sync, loudness, khmer_text, safe_margins, faces_hands]

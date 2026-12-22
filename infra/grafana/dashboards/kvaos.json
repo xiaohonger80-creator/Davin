@@ -1,0 +1,17 @@
+{
+  "title": "Davin — operations",
+  "uid": "kvaos-ops",
+  "schemaVersion": 39,
+  "time": { "from": "now-24h", "to": "now" },
+  "refresh": "1m",
+  "templating": { "list": [{ "name": "ds", "type": "datasource", "query": "prometheus" }] },
+  "panels": [
+    { "type": "stat", "title": "Render queue depth", "gridPos": { "x": 0, "y": 0, "w": 6, "h": 4 }, "datasource": { "uid": "${ds}" }, "targets": [{ "expr": "render_queue_depth" }], "fieldConfig": { "defaults": { "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "orange", "value": 10 }, { "color": "red", "value": 30 }] } } } },
+    { "type": "stat", "title": "Failed renders (24 h)", "gridPos": { "x": 6, "y": 0, "w": 6, "h": 4 }, "datasource": { "uid": "${ds}" }, "targets": [{ "expr": "render_failures_24h" }], "fieldConfig": { "defaults": { "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "red", "value": 5 }] } } } },
+    { "type": "stat", "title": "Open moderation items", "gridPos": { "x": 12, "y": 0, "w": 6, "h": 4 }, "datasource": { "uid": "${ds}" }, "targets": [{ "expr": "moderation_open" }] },
+    { "type": "stat", "title": "Active users (30 d)", "gridPos": { "x": 18, "y": 0, "w": 6, "h": 4 }, "datasource": { "uid": "${ds}" }, "targets": [{ "expr": "active_users_30d" }] },
+    { "type": "timeseries", "title": "Renders started per hour by tier", "gridPos": { "x": 0, "y": 4, "w": 12, "h": 8 }, "datasource": { "uid": "${ds}" }, "targets": [{ "expr": "sum by (tier) (increase(renders_started_total[1h]))", "legendFormat": "{{tier}}" }] },
+    { "type": "timeseries", "title": "Generation jobs running / renders running", "gridPos": { "x": 12, "y": 4, "w": 12, "h": 8 }, "datasource": { "uid": "${ds}" }, "targets": [{ "expr": "gen_jobs_running", "legendFormat": "gen jobs" }, { "expr": "renders_running", "legendFormat": "renders" }] },
+    { "type": "timeseries", "title": "Spend vs revenue (30 d rolling)", "description": "Credits captured vs paid invoices. 1 credit ≈ $0.005 at top-up prices; watch the gap.", "gridPos": { "x": 0, "y": 12, "w": 24, "h": 8 }, "datasource": { "uid": "${ds}" }, "targets": [{ "expr": "credits_spent_30d * 0.5", "legendFormat": "credits spent (≈ cents)" }, { "expr": "revenue_cents_30d", "legendFormat": "revenue (cents)" }] }
+  ]
+}

@@ -1,0 +1,13 @@
+id: custom
+version: 1
+name_km: ផ្ទាល់ខ្លួន
+name_en: Custom
+triggers: []
+inputs:
+  - { id: brief, kind: text, required: true, ask_km: "ចង់បានវីដេអូបែបណា?", ask_en: "What video do you want?" }
+defaults: { aspect: "16:9", durationSec: 60, platform: youtube, variants: 1, shotSec: 5, preference: balanced }
+nodes:
+  - { id: plan, agent: storyboard, task: "Build a custom DAG from the primitive agents", checkpoint: true }
+  - { id: edit, agent: editor, task: "Assemble", inputs: [plan] }
+  - { id: qc, agent: qc_reviewer, task: "QC", inputs: [edit], checkpoint: true }
+qc: [length, loudness, khmer_text]

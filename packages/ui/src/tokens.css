@@ -1,0 +1,28 @@
+/* Design tokens (master prompt §20.8). Dark cinematic theme is the default. */
+:root {
+  --kv-bg: #0b0f1a;
+  --kv-surface: #141a2a;
+  --kv-surface-2: #1b2236;
+  --kv-border: rgba(140, 155, 255, 0.18);
+  --kv-text: #e8ebff;
+  --kv-muted: #9aa3c7;
+  --kv-primary: #7352f5; /* white text on it: 4.9:1 (WCAG AA) */
+  --kv-primary-hover: #6544e6;
+  --kv-accent: #38bdf8;
+  --kv-success: #34d399;
+  --kv-warning: #f5b544;
+  --kv-danger: #f87171;
+  --kv-radius: 12px;
+  --kv-font-khmer: "Kantumruy Pro", "Noto Sans Khmer", sans-serif;
+  --kv-font-latin: "Inter", system-ui, sans-serif;
+  --kv-font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+[data-theme="light"] {
+  --kv-bg: #f6f7fb;
+  --kv-surface: #ffffff;
+  --kv-surface-2: #eef0f7;
+  --kv-border: rgba(30, 40, 90, 0.14);
+  --kv-text: #121633;
+  --kv-muted: #5b6386;
+}

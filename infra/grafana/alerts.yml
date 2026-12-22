@@ -1,0 +1,28 @@
+# Prometheus alert rules (load into Prometheus or Grafana Alerting). Scrape /api/metrics with Bearer METRICS_TOKEN.
+groups:
+  - name: kvaos
+    rules:
+      - alert: AppDown
+        expr: up{job="kvaos"} == 0
+        for: 2m
+        labels: { severity: page }
+        annotations: { summary: "Davin is not answering /api/metrics", runbook: "docs/runbooks/incident-response.md" }
+      - alert: RenderBacklog
+        expr: render_queue_depth > 30
+        for: 10m
+        labels: { severity: page }
+        annotations: { summary: "More than 30 renders waiting for 10 minutes", runbook: "docs/runbooks/render-backlog.md" }
+      - alert: RenderFailures
+        expr: render_failures_24h > 10
+        labels: { severity: ticket }
+        annotations: { summary: "More than 10 failed renders in 24 h", runbook: "docs/runbooks/render-backlog.md" }
+      - alert: ModerationQueue
+        expr: moderation_open > 20
+        for: 1h
+        labels: { severity: ticket }
+        annotations: { summary: "Moderation queue is growing", runbook: "docs/runbooks/moderation-takedown.md" }
+      - alert: SpendAboveRevenue
+        expr: credits_spent_30d * 0.5 > revenue_cents_30d * 1.5 and revenue_cents_30d > 0
+        for: 6h
+        labels: { severity: ticket }
+        annotations: { summary: "Provider spend is running well above revenue", runbook: "docs/runbooks/incident-response.md" }

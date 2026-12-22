@@ -1,0 +1,18 @@
+id: viral_remake
+version: 1
+name_km: ថតតាមវីដេអូល្បី (Remake)
+name_en: Viral remake
+triggers: [remake, viral, trend, recreate, same as this video, copy this style, like this video, ធ្វើតាម, ធ្វើដូចវីដេអូនេះ]
+inputs:
+  - { id: reference, kind: video, required: true, ask_km: "សូមផ្ញើវីដេអូគំរូ", ask_en: "Please upload the reference video" }
+  - { id: subject, kind: product, required: true, ask_km: "ប្ដូរទៅជាផលិតផល/មនុស្ស/ទីកន្លែងអ្វី?", ask_en: "Swap in which product, person or place?" }
+defaults: { aspect: source, durationSec: 30, platform: tiktok, variants: 1, shotSec: 3, preference: balanced }
+nodes:
+  - { id: analyse, agent: researcher, task: "analyze_reference_video: cuts, shot lengths, camera moves, text style, pacing → shot list", inputs: [reference] }
+  - { id: plan_swap, agent: storyboard, task: "Shot list with the user's subject swapped in; same timings and camera presets", inputs: [analyse, subject], checkpoint: true }
+  - { id: keyframes, agent: image_gen, task: "Key frame per shot with the subject reference", inputs: [plan_swap], gen: { kind: image, mode: ref-id, count: shots } }
+  - { id: shots, agent: video_gen, task: "Regenerate each shot", inputs: [keyframes], gen: { kind: video, mode: i2v, durationSec: shot, count: shots } }
+  - { id: text, agent: motion_graphics, task: "Recreate on-screen text style (Khmer)", inputs: [analyse] }
+  - { id: edit, agent: editor, task: "Match the reference edit timing", inputs: [shots, text] }
+  - { id: qc, agent: qc_reviewer, task: "QC", inputs: [edit], checkpoint: true }
+qc: [length, hook_3s, identity, baked_text, khmer_text, rights]

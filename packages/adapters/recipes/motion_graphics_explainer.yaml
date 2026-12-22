@@ -1,0 +1,18 @@
+id: motion_graphics_explainer
+version: 1
+name_km: វីដេអូពន្យល់ Motion Graphics
+name_en: Motion-graphics explainer
+triggers: [explain, explainer, how does, how to, what is, education, ពន្យល់, របៀប, អ្វីជា, ចំណេះដឹង]
+inputs:
+  - { id: topic, kind: text, required: true, ask_km: "ប្រធានបទអ្វី?", ask_en: "What topic?" }
+defaults: { aspect: "16:9", durationSec: 60, platform: youtube, variants: 1, shotSec: 6, preference: balanced }
+nodes:
+  - { id: research, agent: researcher, task: "Research Protocol: download and hash real sources; claims.json" }
+  - { id: script, agent: scriptwriter, task: "Khmer script, every fact linked to a verified claim", inputs: [research], checkpoint: true }
+  - { id: scenes, agent: motion_graphics, task: "Scene layers (Remotion): titles, charts, icons, source lines", inputs: [script] }
+  - { id: voice, agent: voice, task: "Khmer narration per scene", inputs: [script], gen: { kind: tts, mode: tts } }
+  - { id: captions, agent: captioner, task: "Word-timed Khmer captions", inputs: [voice] }
+  - { id: music, agent: music_sfx, task: "Calm music bed, ducked", gen: { kind: music, mode: t2m, durationSec: total } }
+  - { id: edit, agent: editor, task: "Time scenes to narration", inputs: [scenes, voice, captions, music] }
+  - { id: qc, agent: qc_reviewer, task: "QC", inputs: [edit], checkpoint: true }
+qc: [length, loudness, caption_sync, khmer_text, safe_margins, evidence]

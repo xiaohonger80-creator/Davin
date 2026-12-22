@@ -1,0 +1,43 @@
+{
+  "name": "khmer-video-agent-os",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @kvaos/web",
+    "build": "npm run build -w @kvaos/web",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:golden": "vitest run --config vitest.golden.config.ts",
+    "lint:layers": "node --import tsx packages/config/src/check-cli.ts",
+    "render:demo": "node --import tsx apps/worker/src/cli.ts --demo",
+    "media:demo": "node --import tsx scripts/make-demo-media.ts",
+    "db": "node --import tsx scripts/db.ts",
+    "db:server": "node --import tsx scripts/pglite-server.ts",
+    "load-test": "node --import tsx scripts/load-test.ts",
+    "e2e": "playwright test -c e2e/playwright.config.ts"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite-socket": "^0.0.22",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "@types/pngjs": "^6.0.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "pngjs": "^7.0.0",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  },
+  "allowScripts": {
+    "esbuild@0.25.12": true,
+    "esbuild@0.28.1": true,
+    "esbuild@0.28.2": true,
+    "msedge-tts": false
+  }
+}
