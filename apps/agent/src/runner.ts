@@ -76,7 +76,12 @@ export const latestRun = async (projectId: string) => {
 };
 
 /** The user writes to Davin: appends to the project's conversation (or starts one) and runs it. */
-export const sendUserMessage = async (projectId: string, text: string, deps: RunDeps): Promise<string> => {
+export const sendUserMessage = async (
+  projectId: string,
+  text: string,
+  _deps: RunDeps,
+  display?: { text?: string; attachments?: Array<{ id: string; kind: string; name: string; docType?: string; pages?: number; durationSec?: number; charCount?: number }>; targetDurationMin?: number },
+): Promise<string> => {
   const db = await getDb();
   let run = await latestRun(projectId);
   const msg: BetaMessageParam = { role: "user", content: text };
@@ -88,7 +93,11 @@ export const sendUserMessage = async (projectId: string, text: string, deps: Run
     const t = run.transcript as BetaMessageParam[];
     await saveRun(run.id, { transcript: appendUser(t, text), status: "running" });
   }
-  await chat(projectId, run.id, "user", "text", { text });
+  await chat(projectId, run.id, "user", "text", {
+    text: display?.text ?? text,
+    ...(display?.attachments?.length ? { attachments: display.attachments } : {}),
+    ...(display?.targetDurationMin ? { targetDurationMin: display.targetDurationMin } : {}),
+  });
   return run.id;
 };
 

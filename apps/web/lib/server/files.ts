@@ -1,13 +1,17 @@
 import "server-only";
 import { createReadStream, statSync } from "node:fs";
-import { extname } from "node:path";
+import { basename, extname } from "node:path";
 import { Readable } from "node:stream";
 
 const TYPES: Record<string, string> = {
   ".mp4": "video/mp4", ".mov": "video/quicktime", ".webm": "video/webm",
   ".wav": "audio/wav", ".mp3": "audio/mpeg", ".m4a": "audio/mp4", ".aac": "audio/aac", ".ogg": "audio/ogg",
   ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".gif": "image/gif",
+  ".txt": "text/plain; charset=utf-8", ".md": "text/plain; charset=utf-8", ".markdown": "text/plain; charset=utf-8",
+  ".srt": "text/plain; charset=utf-8", ".vtt": "text/plain; charset=utf-8", ".csv": "text/plain; charset=utf-8",
+  ".json": "application/json; charset=utf-8", ".pdf": "application/pdf",
 };
+const FORCE_ATTACHMENT = new Set([".txt", ".md", ".markdown", ".srt", ".vtt", ".csv", ".json", ".pdf"]);
 
 /**
  * RFC 6266 / 5987 attachment header. HTTP headers are Latin-1, so a Khmer file name must go in `filename*`
@@ -29,13 +33,16 @@ export const fileResponse = (file: string, range: string | null, download?: stri
   } catch {
     return new Response("Not found", { status: 404 });
   }
-  const type = TYPES[extname(file).toLowerCase()] ?? "application/octet-stream";
+  const ext = extname(file).toLowerCase();
+  const type = TYPES[ext] ?? "application/octet-stream";
   const headers: Record<string, string> = {
     "Content-Type": type,
     "Accept-Ranges": "bytes",
     "Cache-Control": "private, max-age=3600",
+    "X-Content-Type-Options": "nosniff",
   };
   if (download) headers["Content-Disposition"] = contentDisposition(download);
+  else if (FORCE_ATTACHMENT.has(ext)) headers["Content-Disposition"] = contentDisposition(basename(file));
   if (range) {
     const m = /bytes=(\d*)-(\d*)/.exec(range);
     const start = m && m[1] ? Number(m[1]) : 0;

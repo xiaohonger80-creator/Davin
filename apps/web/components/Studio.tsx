@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Player, type PlayerRef } from "@remotion/player";
 import { Main } from "@kvaos/engine";
-import { durationFrames, orderCompositionKeys, validateComposition, type CompositionDoc, type EditOp } from "@kvaos/shared";
+import { durationFrames, orderCompositionKeys, UPLOAD_ACCEPT_ATTR, validateComposition, type CompositionDoc, type EditOp } from "@kvaos/shared";
 import type { MessageKey } from "@kvaos/ui";
 import { DavinChat } from "./DavinChat";
 import { useEditor } from "./studio/useEditor";
@@ -104,6 +104,8 @@ export function Studio({ projectId, title, initialDoc, initialVersion, canRender
   const [compiled, setCompiled] = useState<Record<string, string>>({});
   const [codeErrors, setCodeErrors] = useState<Record<string, CodeIssue[]>>({});
   const [assets, setAssets] = useState<Asset[]>([]);
+  const [pendingAttachment, setPendingAttachment] = useState<Asset | null>(null);
+  const consumePendingAttachment = useCallback(() => setPendingAttachment(null), []);
   const [renders, setRenders] = useState<Render[]>([]);
   const [comments, setComments] = useState<Comment[]>([]);
   const [notice, setNotice] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
@@ -409,13 +411,13 @@ export function Studio({ projectId, title, initialDoc, initialVersion, canRender
           ))}
         </div>
         <div className={leftTab === "davin" ? "min-h-0 flex-1" : "hidden"}>
-          <DavinChatM projectId={projectId} t={t} onActivity={onDavinActivity} getContext={davinContext} headVersion={ed.version} onUndo={onUndoChat} />
+          <DavinChatM projectId={projectId} t={t} onActivity={onDavinActivity} getContext={davinContext} headVersion={ed.version} onUndo={onUndoChat} pendingAttachment={pendingAttachment} onPendingConsumed={consumePendingAttachment} />
         </div>
         {leftTab === "assets" ? (
           <div className="flex min-h-0 flex-1 flex-col p-2">
             <label className="btn mb-2 cursor-pointer px-3 py-1 text-sm">
               {uploading ? t["state.loading"] : `⬆ ${t["studio.upload"]}`}
-              <input ref={fileRef} type="file" multiple className="sr-only" accept=".mp4,.mov,.webm,.png,.jpg,.jpeg,.webp,.mp3,.wav,.m4a" onChange={(e) => upload(e.target.files)} disabled={uploading} />
+              <input ref={fileRef} type="file" multiple className="sr-only" accept={UPLOAD_ACCEPT_ATTR} onChange={(e) => upload(e.target.files)} disabled={uploading} />
             </label>
             <ul className="min-h-0 flex-1 space-y-2 overflow-auto text-sm">
               {assets.length === 0 ? <li className="text-muted">—</li> : null}
@@ -425,15 +427,32 @@ export function Studio({ projectId, title, initialDoc, initialVersion, canRender
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={`${assetBaseUrl}/${a.thumbPath}`} alt="" loading="lazy" className="h-9 w-14 rounded object-cover" />
                   ) : (
-                    <div className="flex h-9 w-14 items-center justify-center rounded bg-bg text-muted">{a.kind === "audio" ? "♪" : "▣"}</div>
+                    <div className="flex h-9 w-14 items-center justify-center rounded bg-bg text-muted">{a.kind === "audio" ? "♪" : a.kind === "document" ? "📄" : "▣"}</div>
                   )}
                   <div className="min-w-0 flex-1">
                     <div className="truncate text-xs">{a.originalName}</div>
                     <div className="text-[11px] text-muted">
-                      {a.kind}{a.meta?.durationSec ? ` · ${a.meta.durationSec.toFixed(1)} s` : ""}{a.meta?.video ? ` · ${a.meta.video.width}×${a.meta.video.height}` : ""}{a.meta?.proxy && a.meta.proxy !== a.path ? " · proxy" : ""}
+                      {a.kind}
+                      {a.kind === "document"
+                        ? `${a.meta?.pages ? ` · ${a.meta.pages}p` : ""}${a.meta?.charCount ? ` · ${a.meta.charCount.toLocaleString()} ch` : ""}`
+                        : `${a.meta?.durationSec ? ` · ${a.meta.durationSec.toFixed(1)} s` : ""}${a.meta?.video ? ` · ${a.meta.video.width}×${a.meta.video.height}` : ""}${a.meta?.proxy && a.meta.proxy !== a.path ? " · proxy" : ""}`}
                     </div>
                   </div>
-                  <button className="btn px-2 py-0.5 text-xs" title="Add at playhead" aria-label={`Add ${a.originalName} at the playhead`} onClick={() => addAsset(a)}>＋</button>
+                  {a.kind === "document" ? (
+                    <button
+                      className="btn px-2 py-0.5 text-xs"
+                      title="Attach to Davin"
+                      aria-label={`Attach ${a.originalName} to Davin`}
+                      onClick={() => {
+                        setPendingAttachment(a);
+                        setLeftTab("davin");
+                      }}
+                    >
+                      🤖
+                    </button>
+                  ) : (
+                    <button className="btn px-2 py-0.5 text-xs" title="Add at playhead" aria-label={`Add ${a.originalName} at the playhead`} onClick={() => addAsset(a)}>＋</button>
+                  )}
                 </li>
               ))}
             </ul>

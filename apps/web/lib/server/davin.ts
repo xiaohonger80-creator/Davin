@@ -68,8 +68,8 @@ let cached: RunDeps | null = null;
 /** KVAOS_DAVIN_REHEARSAL=1 (test servers only): a scripted Davin, no Claude calls, no cost. */
 const deps = (): RunDeps =>
   (cached ??= rehearsalEnabled()
-    ? { model: rehearsalModel(), specialist: async (agent: string) => `(rehearsal ${agent}) skipped`, render }
-    : { model: claudeModel(), specialist: claudeSpecialist(), render });
+    ? { model: rehearsalModel(), specialist: async (agent: string) => `(rehearsal ${agent}) skipped`, render, maxSteps: 120 }
+    : { model: claudeModel(), specialist: claudeSpecialist(), render, maxSteps: 120 });
 
 export const davinReady = () => rehearsalEnabled() || hasClaudeCredentials();
 
@@ -78,10 +78,14 @@ const kick = (projectId: string) => {
   void runDavin(projectId, deps()).catch((e) => console.error("[davin]", e));
 };
 
-export const askDavin = async (projectId: string, text: string) => {
+export const askDavin = async (
+  projectId: string,
+  text: string,
+  display?: { text?: string; attachments?: Array<{ id: string; kind: string; name: string; docType?: string; pages?: number; durationSec?: number; charCount?: number }>; targetDurationMin?: number },
+) => {
   if (isRunning(projectId)) throw new Error("Davin is still working on this project. Wait until the current step finishes.");
   if (davinBusy()) throw new Error("Davin is busy with many projects right now. Try again in a minute. / Davin កំពុងរវល់ សូមព្យាយាមម្ដងទៀតក្នុងមួយនាទី។");
-  await sendUserMessage(projectId, text, deps());
+  await sendUserMessage(projectId, text, deps(), display);
   kick(projectId);
 };
 

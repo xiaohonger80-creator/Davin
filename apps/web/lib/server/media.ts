@@ -69,7 +69,7 @@ export const derive = async (projectId: string, a: AssetRow, what: DeriveKind): 
       const fs = await makeFilmstrip(src, join(dir, "filmstrip.jpg"), meta.durationSec ?? 1, rel(a.id, "filmstrip.jpg"));
       return setMeta(a, { filmstrip: fs });
     }
-    if (a.kind === "image") throw new Error("Images have no audio");
+    if (a.kind === "image" || a.kind === "document") throw new Error("No audio peaks for this file");
     if (meta.peaks && existsSync(join(projectAssetsDir(projectId), meta.peaks))) return meta;
     await makePeaks(src, join(dir, "peaks.json"));
     return setMeta(a, { peaks: rel(a.id, "peaks.json") });

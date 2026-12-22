@@ -9,6 +9,11 @@ export type AssetMeta = {
   peaks?: string;
   filmstrip?: { path: string; everySec: number; count: number; cols: number; w: number; h: number };
   tts?: { text?: string; provider?: string };
+  docType?: string;
+  pages?: number;
+  charCount?: number;
+  lineCount?: number;
+  preview?: string;
 };
 export type Asset = { id: string; kind: string; path: string; originalName: string; sizeBytes: number; thumbPath: string | null; meta: AssetMeta };
 
