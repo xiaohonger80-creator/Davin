@@ -4,6 +4,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import {
   approvePlan,
+  builtinDavinModel,
   claudeModel,
   claudeSpecialist,
   hasClaudeCredentials,
@@ -64,14 +65,32 @@ render.loudness = async (projectId) => {
   return { integratedLufs: l.integratedLufs, truePeakDb: l.truePeakDb };
 };
 
-let cached: RunDeps | null = null;
-/** KVAOS_DAVIN_REHEARSAL=1 (test servers only): a scripted Davin, no Claude calls, no cost. */
-const deps = (): RunDeps =>
-  (cached ??= rehearsalEnabled()
-    ? { model: rehearsalModel(), specialist: async (agent: string) => `(rehearsal ${agent}) skipped`, render, maxSteps: 120 }
-    : { model: claudeModel(), specialist: claudeSpecialist(), render, maxSteps: 120 });
+export type DavinMode = "rehearsal" | "claude" | "builtin";
 
-export const davinReady = () => rehearsalEnabled() || hasClaudeCredentials();
+/**
+ * Davin engine selection:
+ * - "rehearsal": test servers only (KVAOS_DAVIN_REHEARSAL=1)
+ * - "claude":    Claude Opus 5.5 when ANTHROPIC_API_KEY / auth token / profile is set
+ * - "builtin":   built-in local Davin AI ($0, always ready, no external API key required)
+ */
+export const davinMode = (): DavinMode =>
+  rehearsalEnabled() ? "rehearsal" : hasClaudeCredentials() ? "claude" : "builtin";
+
+let cached: { mode: DavinMode; deps: RunDeps } | null = null;
+const deps = (): RunDeps => {
+  const mode = davinMode();
+  if (cached?.mode === mode) return cached.deps;
+  const d: RunDeps =
+    mode === "rehearsal"
+      ? { model: rehearsalModel(), specialist: async (agent: string) => `(rehearsal ${agent}) skipped`, render, maxSteps: 120 }
+      : mode === "claude"
+        ? { model: claudeModel(), specialist: claudeSpecialist(), render, maxSteps: 120 }
+        : { model: builtinDavinModel(), specialist: async (agent: string, task: string) => `(builtin ${agent}) ${task.slice(0, 200)}`, render, maxSteps: 120 };
+  cached = { mode, deps: d };
+  return d;
+};
+
+export const davinReady = () => true;
 
 /** Starts (or continues) Davin in the background; the UI follows along through chat messages. */
 const kick = (projectId: string) => {
@@ -97,7 +116,7 @@ export const approveAndContinue = async (projectId: string, planId: string) => {
 
 export const davinStatus = async (projectId: string) => {
   const run = await latestRun(projectId);
-  return { ready: davinReady(), running: isRunning(projectId), status: run?.status ?? null, cost: run?.cost ?? 0 };
+  return { ready: davinReady(), mode: davinMode(), running: isRunning(projectId), status: run?.status ?? null, cost: run?.cost ?? 0 };
 };
 
 /** After a server restart, runs left in "running" state are continued from their last checkpoint. */

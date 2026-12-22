@@ -90,8 +90,19 @@ Layer: { id, name, type, startSec, durationSec, box:{x,y,width,height}, enter, e
   type "image"/"video" src "asset:<path>" (only assets that exist in the project)
   type "code"     component "builtin:GradientTitle" {text, subtitle, fontSize, colors, align}
                   component "builtin:BarChart" {values:[…], labels:[…], colors, delaySec, staggerSec, showValues}
-                  component "builtin:GlassCard" {label, accent, radius}
+                  component "builtin:GlassCard" {label, accent, radius, fill, textColor}
+                  component "builtin:LowerThird" {title, subtitle, accent, fill, textColor}
+                  component "builtin:StatBadge" {value, label, accent, fill, textColor}
+                  component "builtin:ChapterBanner" {number, title, accent, fill, textColor}
+                  component "builtin:QuoteCard" {quote, author, accent, fill, textColor}
+                  component "builtin:ProgressBar" {color, trackColor, radius}
+                  component "builtin:CtaButton" {text, subtext, accent, textColor}
+                  component "builtin:WaveformBars" {bars, color, secondaryColor}
                   component "layers/<Name>.tsx" — your own layer from layer_create
+  14 ready-made full-layer recipe templates are available in @kvaos/shared (`RECIPE_TEMPLATES`, `buildRecipeTemplate`):
+  motion_graphics_explainer, khmer_story_2d, cinematic_short_film, ugc_product_ad, app_promo, avatar_presenter,
+  photo_to_cinematic, music_video, podcast_to_clips, talking_head_cleanup, video_translation, multicam_event,
+  viral_remake, custom.
   enter/exit presets: none fade slideUp slideDown slideLeft slideRight pop wipe
 AudioTrack: { id, kind:"voice"|"music"|"sfx", gainDb, duckUnder, duckDb, clips:[{src,startSec,durationSec,fadeInSec,fadeOutSec}] }
 

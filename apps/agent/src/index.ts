@@ -26,4 +26,5 @@ export * from "./apikeys";
 export { handleMcpMessage, MCP_TOOLS, MCP_PROTOCOL_VERSIONS, MCP_SERVER_INFO, type McpBackend, type McpAuth, type McpRender } from "./mcp";
 export * from "./platform";
 export * from "./rehearsal";
+export { builtinDavinModel, buildBuiltinComposition } from "./builtin";
 export { agentFamily, mcpAuthor, authorOf, describeStructure, describeLesson, skeleton as lessonSkeleton, scoreOf, learnFromRender, bumpLesson, recallLessons, openLesson, lessonsContext, listLessons, setShareLessons, forgetLesson, hideLesson, learningStats, type LessonView, type Structure as LessonStructure, type Signals as LessonSignals } from "./lessons";

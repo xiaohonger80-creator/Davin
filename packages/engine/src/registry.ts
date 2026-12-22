@@ -5,6 +5,13 @@ import { z } from "zod";
 import GradientTitle, { schema as gradientTitleSchema } from "./templates/GradientTitle";
 import BarChart, { schema as barChartSchema } from "./templates/BarChart";
 import GlassCard, { schema as glassCardSchema } from "./templates/GlassCard";
+import LowerThird, { schema as lowerThirdSchema } from "./templates/LowerThird";
+import StatBadge, { schema as statBadgeSchema } from "./templates/StatBadge";
+import ChapterBanner, { schema as chapterBannerSchema } from "./templates/ChapterBanner";
+import QuoteCard, { schema as quoteCardSchema } from "./templates/QuoteCard";
+import ProgressBar, { schema as progressBarSchema } from "./templates/ProgressBar";
+import CtaButton, { schema as ctaButtonSchema } from "./templates/CtaButton";
+import WaveformBars, { schema as waveformBarsSchema } from "./templates/WaveformBars";
 import { KhmerText } from "./KhmerText";
 
 export type LayerModule = {
@@ -17,6 +24,13 @@ export const BUILTIN_TEMPLATES: Record<string, LayerModule> = {
   GradientTitle: { default: GradientTitle as LayerModule["default"], schema: gradientTitleSchema },
   BarChart: { default: BarChart as LayerModule["default"], schema: barChartSchema },
   GlassCard: { default: GlassCard as LayerModule["default"], schema: glassCardSchema },
+  LowerThird: { default: LowerThird as LayerModule["default"], schema: lowerThirdSchema },
+  StatBadge: { default: StatBadge as LayerModule["default"], schema: statBadgeSchema },
+  ChapterBanner: { default: ChapterBanner as LayerModule["default"], schema: chapterBannerSchema },
+  QuoteCard: { default: QuoteCard as LayerModule["default"], schema: quoteCardSchema },
+  ProgressBar: { default: ProgressBar as LayerModule["default"], schema: progressBarSchema },
+  CtaButton: { default: CtaButton as LayerModule["default"], schema: ctaButtonSchema },
+  WaveformBars: { default: WaveformBars as LayerModule["default"], schema: waveformBarsSchema },
 };
 
 /**

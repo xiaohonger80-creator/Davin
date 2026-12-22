@@ -17,7 +17,7 @@ type ChatAttachment = { id: string; kind: string; name: string; docType?: string
 type Msg = { id: string; role: string; kind: string; body: Record<string, unknown>; createdAt: string };
 type PlanNode = { id: string; agent: string; task: string; inputs?: string[] };
 type PlanBody = { planId: string; status: string; plan: { summary_km: string; summary_en: string; recipe: string[]; deliverables: Array<{ aspect: string; durationSec: number; platform: string }>; nodes: PlanNode[]; assumptions: string[] } };
-type State = { ready: boolean; running: boolean; status: string | null; cost: number; autonomy: string; messages: Msg[]; plans: Array<{ id: string; status: string }> };
+type State = { ready: boolean; mode?: "rehearsal" | "claude" | "builtin"; running: boolean; status: string | null; cost: number; autonomy: string; messages: Msg[]; plans: Array<{ id: string; status: string }> };
 
 const DURATION_OPTIONS = [0, 1, 5, 10, 15, 20, 30] as const;
 
@@ -299,6 +299,22 @@ export function DavinChat({
           </select>
         </label>
         <Link className="text-accent underline" href={`/app/p/${projectId}/evidence`}>{t["davin.evidence"]}</Link>
+        {state?.mode ? (
+          <span
+            className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
+              state.mode === "claude" ? "bg-accent/20 text-accent" : state.mode === "builtin" ? "bg-success/20 text-success" : "bg-warning/20 text-warning"
+            }`}
+            title={
+              state.mode === "builtin"
+                ? "Built-in Local AI ($0, no ANTHROPIC_API_KEY required). Add ANTHROPIC_API_KEY to .env to upgrade to Claude Opus."
+                : state.mode === "claude"
+                  ? "Powered by Claude Opus 5.5"
+                  : "Rehearsal test mode"
+            }
+          >
+            {state.mode === "builtin" ? "Built-in AI · $0" : state.mode === "claude" ? "Claude" : "Rehearsal"}
+          </span>
+        ) : null}
         <span className="text-muted">{state ? `$${state.cost.toFixed(2)}` : ""}</span>
       </div>
 
@@ -310,6 +326,11 @@ export function DavinChat({
             <div className="space-y-2 rounded-2xl rounded-tl-sm bg-surface-2 p-3">
               <p className="font-semibold">{t["davin.welcomeTitle"]}</p>
               <p className="text-muted">{t["davin.welcome"]}</p>
+              {state.mode === "builtin" ? (
+                <p className="rounded bg-success/10 px-2 py-1 text-[11px] text-success">
+                  ⚡ Built-in Local AI ($0) — មិនចាំបាច់មាន ANTHROPIC_API_KEY ទេ! បង្កើតវីដេអូ 5–30 នាទី, ភ្ជាប់រូប/វីដេអូ/សំឡេង និង script `.txt`/`.md`/`.pdf` បានភ្លាមៗ។
+                </p>
+              ) : null}
               <p className="text-xs text-muted">📎 Paste text (up to 60k), images, videos, audio, .txt, .md, .pdf, .srt, .vtt, .csv, .json · 5–30 min full-prompt supported.</p>
               <p className="text-xs text-muted">{t["davin.try"]}</p>
               <div className="flex flex-col gap-1">
@@ -318,7 +339,7 @@ export function DavinChat({
                     key={k}
                     type="button"
                     className="rounded-lg border border-line px-2 py-1 text-left text-xs hover:border-accent disabled:opacity-50"
-                    disabled={!state.ready}
+                    disabled={state.running}
                     onClick={() => {
                       setText(t[k]);
                       requestAnimationFrame(() => inputRef.current?.focus());
@@ -433,9 +454,19 @@ export function DavinChat({
           ) : (
             <>
               <p className="text-muted">
-                ប៉ាន់ស្មាន (Rough estimate): ~<b>{fmtK(estimate.estTokensMin)}–{fmtK(estimate.estTokensMax)}</b> tokens (~${estimate.estUsdMin}–${estimate.estUsdMax}) ·
-                Motion+Voice: <b>{estimate.estCreditsMotionMin}–{estimate.estCreditsMotionMax}</b> credits ·
-                AI video clips: <b>{estimate.estCreditsAiVideoMin.toLocaleString()}–{estimate.estCreditsAiVideoMax.toLocaleString()}</b> credits
+                {state?.mode === "builtin" ? (
+                  <>
+                    Built-in AI tokens: <b>$0</b> ·
+                    Render/export &amp; long compositions take more CPU/time ·
+                    AI video clips (if added): <b>{estimate.estCreditsAiVideoMin.toLocaleString()}–{estimate.estCreditsAiVideoMax.toLocaleString()}</b> credits
+                  </>
+                ) : (
+                  <>
+                    ប៉ាន់ស្មាន (Rough estimate): ~<b>{fmtK(estimate.estTokensMin)}–{fmtK(estimate.estTokensMax)}</b> tokens (~${estimate.estUsdMin}–${estimate.estUsdMax}) ·
+                    Motion+Voice: <b>{estimate.estCreditsMotionMin}–{estimate.estCreditsMotionMax}</b> credits ·
+                    AI video clips: <b>{estimate.estCreditsAiVideoMin.toLocaleString()}–{estimate.estCreditsAiVideoMax.toLocaleString()}</b> credits
+                  </>
+                )}
               </p>
               <p className="text-[11px] text-muted">{estimate.renderNoteKm}</p>
               <label className="flex cursor-pointer items-start gap-2 pt-0.5 text-[11px]">
@@ -481,51 +512,72 @@ export function DavinChat({
 
       {error ? <p role="alert" className="px-3 pt-1 text-xs text-danger">{error}</p> : null}
       <form
-        className="flex gap-2 border-t border-line p-2"
+        className="space-y-2 border-t border-line p-2"
         onSubmit={(e) => {
           e.preventDefault();
+          if (!state?.ready) return;
           void send();
         }}
       >
-        <label className="btn cursor-pointer self-end px-2 py-2 text-sm" title="Attach image, video, audio, .txt, .md, .pdf, .srt, .vtt, .csv, .json">
-          <span aria-hidden>📎</span>
-          <span className="sr-only">Attach files</span>
-          <input
-            ref={fileRef}
-            type="file"
-            multiple
-            className="sr-only"
-            accept={UPLOAD_ACCEPT_ATTR}
-            onChange={(e) => void uploadFiles(Array.from(e.target.files ?? []))}
-            disabled={!state?.ready || state?.running}
-          />
-        </label>
-        <label className="flex-1">
+        <label className="block w-full">
           <span className="sr-only">{t["davin.placeholder"]}</span>
           <textarea
             ref={inputRef}
-            className="input min-h-10 resize-y"
-            rows={text.length > 200 ? 4 : 2}
+            className="input block max-h-56 min-h-[72px] w-full resize-y px-3 py-2 text-sm leading-relaxed"
+            rows={text.length > 200 ? 5 : 3}
             value={text}
             maxLength={DAVIN_MAX_PROMPT_CHARS}
-            placeholder={`${t["davin.placeholder"]} (Paste text / image / .txt / .md / .pdf / video)`}
+            placeholder={t["davin.placeholder"]}
             onChange={(e) => setText(e.target.value)}
             onPaste={handlePaste}
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey) {
                 e.preventDefault();
-                void send();
+                if (state?.ready) void send();
               }
             }}
-            disabled={!state?.ready || state?.running}
+            disabled={state?.running}
           />
-          {text.length > 2000 ? (
-            <span className="block text-right text-[10px] text-muted">
-              {text.length.toLocaleString()} / {DAVIN_MAX_PROMPT_CHARS.toLocaleString()} chars
-            </span>
-          ) : null}
         </label>
-        <button className="btn btn-primary self-end" disabled={sendBlocked}>{t["davin.send"]}</button>
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-2">
+            <label
+              className={`btn shrink-0 cursor-pointer whitespace-nowrap px-2.5 py-1.5 text-xs ${state?.running ? "pointer-events-none opacity-50" : ""}`}
+              title="Attach image, video, audio, .txt, .md, .pdf, .srt, .vtt, .csv, .json"
+            >
+              <span aria-hidden>📎</span> ភ្ជាប់
+              <span className="sr-only">Attach files</span>
+              <input
+                ref={fileRef}
+                type="file"
+                multiple
+                className="sr-only"
+                accept={UPLOAD_ACCEPT_ATTR}
+                onChange={(e) => void uploadFiles(Array.from(e.target.files ?? []))}
+                disabled={state?.running}
+              />
+            </label>
+            {text.length > 2000 ? (
+              <span className="truncate text-[10px] text-muted">
+                {text.length.toLocaleString()} / {DAVIN_MAX_PROMPT_CHARS.toLocaleString()}
+              </span>
+            ) : (
+              <span className="truncate text-[10px] text-muted">Paste · .txt · .md · .pdf · image · video</span>
+            )}
+          </div>
+          <button
+            className="btn btn-primary shrink-0 whitespace-nowrap px-4 py-1.5 text-sm"
+            disabled={sendBlocked}
+            title={!state?.ready ? "Add ANTHROPIC_API_KEY to .env to send to Davin" : undefined}
+          >
+            {t["davin.send"]}
+          </button>
+        </div>
+        {state && !state.ready ? (
+          <p className="text-[10px] leading-snug text-warning">
+            Davin កំពុងផ្អាក។ សូមរង់ចាំបន្តិច។
+          </p>
+        ) : null}
       </form>
     </div>
   );
