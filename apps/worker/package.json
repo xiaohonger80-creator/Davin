@@ -18,6 +18,6 @@
     "@kvaos/shared": "*",
     "@remotion/bundler": "4.0.551",
     "@remotion/renderer": "4.0.551",
-    "esbuild": "0.28.1"
+    "esbuild": "0.28.2"
   }
 }
