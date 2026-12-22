@@ -22,7 +22,7 @@
     "e2e": "playwright test -c e2e/playwright.config.ts"
   },
   "devDependencies": {
-    "@electric-sql/pglite-socket": "^0.0.22",
+    "@electric-sql/pglite-socket": "^0.3.4",
     "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",
     "@types/pg": "^8.23.1",
