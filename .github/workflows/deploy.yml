@@ -31,6 +31,7 @@ jobs:
 
   staging:
     needs: image
+    if: ${{ vars.TF_STATE_BUCKET != '' && vars.CLOUDFLARE_ACCOUNT_ID != '' }}
     runs-on: ubuntu-latest
     environment: staging
     steps:
@@ -48,6 +49,7 @@ jobs:
 
   production:
     needs: [image, staging]
+    if: ${{ vars.TF_STATE_BUCKET != '' && vars.CLOUDFLARE_ACCOUNT_ID != '' }}
     runs-on: ubuntu-latest
     environment: production # manual approval gate
     steps:
