@@ -14,9 +14,12 @@ mkdirSync(dataDir, { recursive: true });
 const pg = new PGlite(dataDir);
 await runMigrations(pg);
 
-const server = new PGLiteSocketServer({ db: pg, host, port });
+// Note: pglite-socket's .d.ts says default maxConnections is 100, but its runtime defaults to 1.
+// Pass maxConnections explicitly so Web (:3000), Admin (:3001), and workers can share one DB safely.
+const maxConnections = Number(process.env.KVAOS_DB_MAX_CONNECTIONS ?? 100);
+const server = new PGLiteSocketServer({ db: pg, host, port, maxConnections });
 await server.start();
-console.log(`[db] PGlite listening on postgres://postgres@${host}:${port}/postgres (${dataDir})`);
+console.log(`[db] PGlite listening on postgres://postgres@${host}:${port}/postgres (maxConnections=${maxConnections}, ${dataDir})`);
 
 let stopping = false;
 const shutdown = async () => {
