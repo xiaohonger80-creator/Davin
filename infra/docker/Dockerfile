@@ -1,6 +1,6 @@
 # Davin — one image for the web app and its render worker (the worker runs as a child process).
 # Build from the repo root:  docker build -f infra/docker/Dockerfile -t kvaos-web .
-FROM node:22-bookworm-slim AS deps
+FROM node:26-bookworm-slim AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
 COPY apps/web/package.json apps/web/
@@ -14,7 +14,7 @@ COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN npm run build -w @kvaos/web
 
-FROM node:22-bookworm-slim AS run
+FROM node:26-bookworm-slim AS run
 # FFmpeg for audio/video, Khmer fonts, and the libraries Remotion's headless Chrome needs.
 RUN apt-get update && apt-get install -y --no-install-recommends \
       ffmpeg fonts-noto-core fonts-khmeros ca-certificates \
